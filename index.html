@@ -117,6 +117,25 @@ select,input.ci{background:#141917;color:#fff;border:1px solid rgba(var(--rgb),.
 .sl::before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
 input:checked+.sl{background:var(--accent)}
 input:checked+.sl::before{transform:translateX(18px)}
+
+.cs-compact .card{padding:7px 10px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0}
+.cs-compact .av{width:30px;height:30px;border-radius:50%;font-size:.8rem}
+.cs-compact .card.pl{background:rgba(var(--rgb),.16);border-left:3px solid var(--bright);box-shadow:none}
+.cs-big .card{flex-direction:column;align-items:stretch;gap:0;padding:0;position:relative;overflow:hidden}
+.cs-big .av{width:100%;height:84px;border-radius:0;font-size:2.4rem}
+.cs-big .main{padding:10px 12px}
+.cs-big .act{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);border-radius:20px;padding:2px}
+.cs-neon .card{background:#000;border:1.5px solid rgba(var(--rgb),.6);border-radius:14px;box-shadow:0 0 10px rgba(var(--rgb),.25),inset 0 0 10px rgba(var(--rgb),.08)}
+.cs-neon .nm{color:var(--bright);text-shadow:0 0 8px rgba(var(--rgb),.6)}
+.cs-neon .av{background:#000;border:1.5px solid var(--bright);border-radius:50%}
+.cs-neon .card.pl{background:#000;box-shadow:0 0 22px rgba(var(--rgb),.7),inset 0 0 14px rgba(var(--rgb),.25)}
+.cs-grid{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.cs-grid .card{flex-direction:column;align-items:center;text-align:center;padding:14px 8px 10px;position:relative}
+.cs-grid .av{width:56px;height:56px;border-radius:16px;font-size:1.3rem}
+.cs-grid .main{width:100%}
+.cs-grid .meta{justify-content:center;gap:6px}
+.cs-grid .act{position:absolute;top:4px;right:4px}
+.cs-grid .empty,.cs-grid .more{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -166,11 +185,14 @@ input:checked+.sl::before{transform:translateX(18px)}
 <div class="ov" id="setM"><div class="sheet">
   <div class="mh"><h2>Ayarlar</h2><button class="tb" id="setX">✕</button></div>
   <div class="mb">
-    <div class="grp"><div class="gt">Tema Rengi</div><div class="themes" id="themes"></div></div>
+    <div class="grp"><div class="gt">Kart Tasarımı</div><div class="themes" id="styles"></div></div>
+    <div class="grp"><div class="gt">Tema</div><div class="themes" id="themes"></div></div>
     <div class="grp"><div class="gt">Ses ve Temizleyici</div>
       <div class="row"><span>Kalite</span><select id="qual"><option value="high">En Yüksek</option><option value="balanced">Dengeli</option><option value="saver">Veri Dostu (≤128)</option></select></div>
       <div class="row"><span>Bozuk kanalı çıkar</span><label class="sv"><input type="checkbox" id="prune"><span class="sl"></span></label></div>
       <div class="row"><span>Sadece HTTPS</span><label class="sv"><input type="checkbox" id="https"><span class="sl"></span></label></div>
+      <div class="row"><span>Kanal sayısı</span><select id="lim"><option value="150">150</option><option value="300">300</option><option value="500">500</option><option value="1000">1000</option></select></div>
+      <div class="row"><span>Kırık işaretlileri de göster</span><label class="sv"><input type="checkbox" id="broken"><span class="sl"></span></label></div>
       <button class="ab" id="scan">Kanalları Tara ve Temizle</button>
       <button class="ab s" id="resetDead">Kara Listeyi Sıfırla (<span id="deadN">0</span>)</button>
     </div>
@@ -193,22 +215,27 @@ const THEMES=[
 {id:"cyan",name:"Cyan",a:"#06b6d4",b:"#22d3ee",rgb:"6,182,212",l:"#03090c",r:"#061116"},
 {id:"amber",name:"Kehribar",a:"#f59e0b",b:"#fbbf24",rgb:"245,158,11",l:"#0b0803",r:"#140e05"},
 {id:"crimson",name:"Kızıl",a:"#ef4444",b:"#f87171",rgb:"239,68,68",l:"#0c0404",r:"#150707"},
-{id:"violet",name:"Mor",a:"#a855f7",b:"#c084fc",rgb:"168,85,247",l:"#08040c",r:"#100716"}];
+{id:"violet",name:"Mor",a:"#a855f7",b:"#c084fc",rgb:"168,85,247",l:"#08040c",r:"#100716"},
+{id:"sunset",name:"Gün Batımı",a:"#ff4d8d",b:"#ff9e6d",rgb:"255,77,141",l:"#0c0408",r:"#16070e"},
+{id:"ocean",name:"Okyanus",a:"#3b82f6",b:"#60a5fa",rgb:"59,130,246",l:"#03060c",r:"#060d18"},
+{id:"gold",name:"Altın",a:"#d4af37",b:"#f0d060",rgb:"212,175,55",l:"#0b0903",r:"#151004"},
+{id:"lime",name:"Limon",a:"#84cc16",b:"#bef264",rgb:"132,204,22",l:"#060b03",r:"#0c1405"},
+{id:"ice",name:"Buz",a:"#cbd5e1",b:"#f1f5f9",rgb:"203,213,225",l:"#07090b",r:"#0d1114"}];
 const GENRES=[
 ["synthwave","Synthwave","synthwave","music"],["darkwave","Darkwave","darkwave","moon"],["cyberpunk","Cyberpunk","cyberpunk","cpu"],
-["80s","80'ler","80s","disc"],["90s","90'lar","90s","radio"],["turkish","Türkçe","turkish","star"],["turku","Türkü","turkish folk","music"],
+["80s","80'ler","80s","disc"],["90s","90'lar","90s","radio"],["turkish","Türkçe","turkish","star"],["turku","Türkü","turkish folk","music"],["trt","TRT","","radio","trt"],
 ["arabesk","Arabesk","arabesk","heart"],["country","Country","country","compass"],["lofi","Lo-Fi","lofi","coffee"],["chill","Chill","chillout","moon"],
 ["rock","Rock","rock","zap"],["metal","Metal","metal","zap"],["electronic","Elektronik","electronic","cpu"],["jazz","Caz","jazz","music"],
 ["classical","Klasik","classical","disc"],["pop","Pop","pop","radio"],["hiphop","Hip-Hop","hiphop","disc"],["blues","Blues","blues","music"],["news","Haber","news","radio"]
-].map(g=>({id:g[0],name:g[1],tag:g[2],icon:g[3]}));
+].map(g=>({id:g[0],name:g[1],tag:g[2],icon:g[3],q:g[4]}));
 const COUNTRIES=[["TR","Türkiye"],["DE","Almanya"],["GB","İngiltere"],["US","ABD"],["NL","Hollanda"],["FR","Fransa"],["SE","İsveç"],["IT","İtalya"],["ES","İspanya"],["AZ","Azerbaycan"],["RU","Rusya"],["JP","Japonya"],["GR","Yunanistan"],["MK","K. Makedonya"]].map(c=>({code:c[0],name:c[1]}));
 const MIRRORS=["de1","de2","fi1","at1","nl1"].map(s=>`https://${s}.api.radio-browser.info/json/stations/search`);
-const LIMIT=150, CACHE_TTL=6*3600*1000;
+const LIM=()=>settings.limit, CACHE_TTL=6*3600*1000;
 const K={S:"rpwa_settings_v1",O:"rpwa_genre_order_v1",D:"rpwa_dead_v1",F:"rpwa_favs_v1",R:"rpwa_recent_v1",L:"rpwa_lists_v1"};
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true},J(K.S,{}));
+let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false},J(K.S,{}));
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
 let mode="genres", country=null, activeId=order[0], stations=[], cur=null, playing=false, loading=false;
@@ -263,7 +290,6 @@ function filterSort(raw,base=[]){
     const u=s.url_resolved||s.url||""; if(!u)return false;
     if(settings.httpsOnly&&!u.startsWith("https://"))return false;
     if(dead[s.stationuuid])return false;
-    const c=(s.codec||"").toUpperCase(); if(c&&!["MP3","AAC","AAC+","OGG"].includes(c))return false;
     const n=(s.name||"").trim().toLowerCase(); if(!n||seen.has(n))return false;
     seen.add(n);return true;
   });
@@ -272,23 +298,33 @@ function filterSort(raw,base=[]){
   return out;
 }
 
+async function fetchStations(params,offset){
+  const base={limit:LIM(),offset,hidebroken:settings.showBroken?"false":"true",order:"clickcount",reverse:"true",is_https:settings.httpsOnly?"true":"false"};
+  if(!params.name)return (await api({...params,...base})).map(pick);
+  const q=params.name,v1=q.replace(/u/g,"ü").replace(/o/g,"ö"),v2=v1.replace(/s/g,"ş").replace(/c/g,"ç").replace(/g/g,"ğ");
+  const res=await Promise.allSettled([...new Set([q,v1,v2])].map(n=>api({...params,name:n,...base})));
+  const ok=res.filter(r=>r.status==="fulfilled").flatMap(r=>r.value);
+  if(!ok.length&&res.every(r=>r.status==="rejected"))throw 0;
+  const seen=new Set();
+  return ok.filter(s=>!seen.has(s.stationuuid)&&seen.add(s.stationuuid)).map(pick);
+}
 async function loadList(params,title,append=false){
   const tk=append?ctx.tk:++ctx.tk;
-  const key=JSON.stringify(params)+"|"+settings.httpsOnly;
+  const key=JSON.stringify(params)+"|"+settings.httpsOnly+"|"+LIM()+"|"+settings.showBroken;
   if(!append){
     ctx.params=params;ctx.offset=0;ctx.more=false;
     $("ptitle").textContent=title;
     const c=readCache(key);
-    if(c){stations=filterSort(c);ctx.more=c.length>=LIMIT;ctx.offset=LIMIT;render()}
+    if(c){stations=filterSort(c);ctx.more=c.length>=LIM();ctx.offset=LIM();render()}
     else{stations=[];$("pcount").textContent="Yükleniyor...";$("list").innerHTML='<div class="empty">Kanallar getiriliyor...</div>'}
     renderLeft();
   }
   try{
-    const data=(await api({...params,limit:LIMIT,offset:append?ctx.offset:0,hidebroken:"true",order:"clickcount",reverse:"true",is_https:settings.httpsOnly?"true":"false"})).map(pick);
+    const data=await fetchStations(params,append?ctx.offset:0);
     if(tk!==ctx.tk)return;
-    ctx.more=data.length>=LIMIT;
-    if(append){ctx.offset+=LIMIT;stations=stations.concat(filterSort(data,stations))}
-    else{writeCache(key,data);ctx.offset=LIMIT;stations=filterSort(data)}
+    ctx.more=data.length>=LIM();ctx.raw=data.length;
+    if(append){ctx.offset+=LIM();stations=stations.concat(filterSort(data,stations))}
+    else{writeCache(key,data);ctx.offset=LIM();stations=filterSort(data)}
     render();
   }catch{
     if(tk===ctx.tk&&!stations.length){$("pcount").textContent="Bağlantı hatası";$("list").innerHTML='<div class="empty">Bağlantı kurulamadı.<br>İnterneti kontrol edip tekrar dene.</div>'}
@@ -299,7 +335,7 @@ const loadMore=()=>loadList(ctx.params,"",true);
 function showGenre(g){
   activeId=g.id;
   const p={};
-  if(g.id!=="__all")p.tag=g.tag;
+  if(g.q)p.name=g.q;else if(g.id!=="__all")p.tag=g.tag;
   if(country)p.countrycode=country.code;
   if(!country&&g.id==="__all")return;
   loadList(p,(country?country.name+" • ":"")+g.name);
@@ -340,8 +376,8 @@ function renderLeft(){
 const isFav=id=>favs.some(f=>f.stationuuid===id);
 function render(){
   const el=$("list");
-  $("pcount").textContent=stations.length+" kanal";
-  if(!stations.length){el.innerHTML='<div class="empty">Bu kategoride uygun kanal bulunamadı.</div>';return}
+  $("pcount").textContent=stations.length+" kanal";el.className="sscroll cs-"+settings.cardStyle;
+  if(!stations.length){el.innerHTML=(ctx.raw>0&&mode!=="lists"?'<div class="empty">'+ctx.raw+' kanal bulundu ama HTTPS filtresi veya kara liste yüzünden gizlendi.<br>Ayarlardan "Sadece HTTPS" kapat ya da kara listeyi sıfırla.</div>':'<div class="empty">Bu kategoride uygun kanal bulunamadı.</div>');return}
   el.innerHTML=stations.map((st,i)=>{
     const on=cur&&cur.stationuuid===st.stationuuid;
     const tag=(st.tags||st.countrycode||"Canlı").split(",")[0].trim();
@@ -522,7 +558,7 @@ $("bC").onclick=()=>{mode=mode==="countries"?"genres":"countries";renderLeft()};
 $("bL").onclick=()=>{if(mode==="lists")home();else{mode="lists";showList("__favs")}};
 $("bBack").onclick=home;
 $("q").addEventListener("input",e=>{clearTimeout(deb);deb=setTimeout(()=>search(e.target.value),420)});
-$("openSet").onclick=()=>{deadN();drawThemes();drawReorder();$("qual").value=settings.quality;$("prune").checked=settings.autoPrune;$("https").checked=settings.httpsOnly;$("setM").classList.add("open")};
+$("openSet").onclick=()=>{deadN();drawThemes();drawReorder();$("qual").value=settings.quality;$("lim").value=settings.limit;$("broken").checked=settings.showBroken;drawStyles();$("prune").checked=settings.autoPrune;$("https").checked=settings.httpsOnly;$("setM").classList.add("open")};
 $("setX").onclick=()=>$("setM").classList.remove("open");
 $("qual").onchange=e=>{settings.quality=e.target.value;W(K.S,settings);stations=filterSort(stations);render()};
 $("prune").onchange=e=>{settings.autoPrune=e.target.checked;W(K.S,settings)};
@@ -536,6 +572,16 @@ $("fpFav").onclick=()=>toggleFav(cur);$("fpAdd").onclick=()=>openLists(cur);
 $("lmX").onclick=()=>$("listM").classList.remove("open");
 $("mk").onclick=()=>{const i=$("newName"),n=i.value.trim();if(!n)return;if(!custom[n])custom[n]=[];W(K.L,custom);i.value="";drawLists();if(mode==="lists")renderLeft()};
 
+const STYLES=[["glass","Cam","▭"],["compact","Kompakt","≡"],["big","Büyük","▣"],["neon","Neon","◈"],["grid","Izgara","▦"]];
+function drawStyles(){
+  const g=$("styles");g.innerHTML="";
+  STYLES.forEach(s=>{const b=document.createElement("button");b.className="sw"+(settings.cardStyle===s[0]?" on":"");
+    b.innerHTML=`<span style="font-size:1.4rem;line-height:22px;color:var(--bright)">${s[2]}</span><span>${s[1]}</span>`;
+    b.onclick=()=>{settings.cardStyle=s[0];W(K.S,settings);drawStyles();render()};g.appendChild(b)});
+}
+const reload=()=>{if(mode!=="lists"&&ctx.params)loadList(ctx.params,$("ptitle").textContent)};
+$("lim").onchange=e=>{settings.limit=+e.target.value;W(K.S,settings);reload()};
+$("broken").onchange=e=>{settings.showBroken=e.target.checked;W(K.S,settings);reload()};
 setupPwa();initBars();applyTheme(settings.theme);showGenre(ordered()[0]);
 </script>
 </body>

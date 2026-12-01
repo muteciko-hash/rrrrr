@@ -26,7 +26,7 @@
       --accent-rgb: 16, 185, 129;
       --active-tab-bg: #f4f7f5;
       --active-tab-text: #04130c;
-      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-top: env(safe-area-inset-top, 20px);
       --safe-bottom: env(safe-area-inset-bottom, 12px);
     }
 
@@ -51,8 +51,8 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      padding-top: max(var(--safe-top), 10px);
-      background: radial-gradient(circle at 20% 0%, rgba(var(--accent-rgb), 0.16), transparent 48%), var(--bg-void);
+      padding-top: calc(max(var(--safe-top), 20px) + 10px);
+      background: radial-gradient(circle at 20% 8%, rgba(var(--accent-rgb), 0.16), transparent 48%), var(--bg-void);
     }
 
     /* Üst Arama & Ayarlar Barı */
@@ -60,26 +60,35 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 12px 10px 12px;
+      padding: 8px 12px 12px 12px;
       flex-shrink: 0;
+      overflow: visible;
+      position: relative;
+      z-index: 5;
     }
 
     .search-box {
       flex: 1;
       display: flex;
       align-items: center;
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 13px;
-      background: rgba(10, 14, 13, 0.92);
-      border: 1.5px solid rgba(var(--accent-rgb), 0.65);
-      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.24), inset 0 0 8px rgba(var(--accent-rgb), 0.1);
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 14px;
+      background: #070b09;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.85);
+      box-shadow:
+        0 0 0 0.5px rgba(var(--accent-rgb), 0.35),
+        0 0 14px rgba(var(--accent-rgb), 0.28),
+        inset 0 0 8px rgba(var(--accent-rgb), 0.12);
       transition: border-color 0.25s, box-shadow 0.25s;
     }
 
     .search-box:focus-within {
       border-color: var(--accent-bright);
-      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.42), inset 0 0 10px rgba(var(--accent-rgb), 0.15);
+      box-shadow:
+        0 0 0 1px rgba(var(--accent-rgb), 0.5),
+        0 0 20px rgba(var(--accent-rgb), 0.42),
+        inset 0 0 10px rgba(var(--accent-rgb), 0.16);
     }
 
     .search-box input {
@@ -109,10 +118,10 @@
     }
 
     .settings-trigger {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.45);
       background: rgba(var(--accent-rgb), 0.1);
       color: var(--text-main);
       display: flex;
@@ -132,7 +141,7 @@
       flex: 1;
       display: flex;
       min-height: 0;
-      border-top: 1px solid rgba(var(--accent-rgb), 0.14);
+      border-top: 1px solid rgba(var(--accent-rgb), 0.16);
     }
 
     /* Sol Menü Sütunu */
@@ -166,20 +175,29 @@
       gap: 4px;
       height: 56px;
       width: 100%;
+      padding: 0 4px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.1);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-main);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
+    }
+
+    .nav-mode-btn span {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .nav-mode-btn svg {
       width: 18px;
       height: 18px;
       stroke: var(--accent-bright);
+      flex-shrink: 0;
     }
 
     .nav-mode-btn.active {
@@ -305,9 +323,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       padding: 8px 12px 4px 12px;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    #panelHeaderTitle {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    #panelCountLabel {
       flex-shrink: 0;
     }
 
@@ -477,7 +508,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(var(--safe-top), 18px) 22px max(var(--safe-bottom), 28px) 22px;
+      padding: calc(max(var(--safe-top), 20px) + 12px) 22px max(var(--safe-bottom), 28px) 22px;
       transform: translateY(100%);
       opacity: 0;
       pointer-events: none;
@@ -594,7 +625,6 @@
       margin-bottom: 16px;
     }
 
-    /* Referanstaki Yatay Canlı İlerleme Çizgisi */
     .fp-stream-line {
       display: flex;
       align-items: center;
@@ -633,7 +663,6 @@
       box-shadow: 0 0 10px var(--accent-bright);
     }
 
-    /* Alt Kontrol Butonları */
     .fp-controls {
       display: flex;
       align-items: center;
@@ -743,7 +772,6 @@
       margin-bottom: 10px;
     }
 
-    /* 5 Tema Seçici */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -819,7 +847,6 @@
       color: var(--text-muted);
     }
 
-    /* Tür Sıralama Listesi */
     .reorder-list {
       display: flex;
       flex-direction: column;
@@ -854,7 +881,6 @@
       cursor: pointer;
     }
 
-    /* Toggle Switch */
     .switch {
       position: relative;
       width: 42px;
@@ -922,7 +948,7 @@
             <line x1="2" y1="12" x2="22" y2="12"></line>
             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
           </svg>
-          <span>Ülkeler</span>
+          <span id="countriesBtnLabel">Ülkeler</span>
         </button>
         <button class="nav-mode-btn" id="btnLists">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
@@ -1025,13 +1051,11 @@
       <button class="tiny-btn" id="closeSettingsBtn">✕</button>
     </div>
     <div class="modal-body">
-      <!-- 5 Tema Seçimi -->
       <div class="setting-group">
         <div class="setting-group-title">Tema Rengi (5 OLED Modu)</div>
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
-      <!-- Ses Kalitesi & Kanal Sağlık Kontrolü -->
       <div class="setting-group">
         <div class="setting-group-title">Ses Kalitesi ve Akıllı Temizleyici</div>
         <div class="setting-row">
@@ -1060,7 +1084,6 @@
         <button class="action-btn secondary" id="resetDeadBtn">Kara Listeyi Sıfırla (<span id="deadCountLabel">0</span>)</button>
       </div>
 
-      <!-- Türleri Düzenle (Yukarı / Aşağı Sıralama) -->
       <div class="setting-group">
         <div class="setting-group-title">Türleri Düzenle (Ana Ekran Sırası)</div>
         <div class="reorder-list" id="genreReorderList"></div>
@@ -1095,40 +1118,40 @@
 
 <script>
   /* =========================================================
-     1. 5 FARKLI OLED TEMA TANIMI (Kolayca yeni tema eklenebilir)
+     1. 5 FARKLI OLED TEMA TANIMI
      ========================================================= */
   const THEMES = [
-    { id: "emerald", name: "Zümrüt", accent: "#10b981", bright: "#34d399", rgb: "16, 185, 129", left: "#030a07", right: "#07130e" },
-    { id: "cyan",    name: "Cyan",   accent: "#06b6d4", bright: "#22d3ee", rgb: "6, 182, 212",  left: "#03090c", right: "#061116" },
+    { id: "emerald", name: "Zümrüt",   accent: "#10b981", bright: "#34d399", rgb: "16, 185, 129", left: "#030a07", right: "#07130e" },
+    { id: "cyan",    name: "Cyan",     accent: "#06b6d4", bright: "#22d3ee", rgb: "6, 182, 212",  left: "#03090c", right: "#061116" },
     { id: "amber",   name: "Kehribar", accent: "#f59e0b", bright: "#fbbf24", rgb: "245, 158, 11", left: "#0b0803", right: "#140e05" },
-    { id: "crimson", name: "Kızıl",  accent: "#ef4444", bright: "#f87171", rgb: "239, 68, 68",  left: "#0c0404", right: "#150707" },
-    { id: "violet",  name: "Mor",    accent: "#a855f7", bright: "#c084fc", rgb: "168, 85, 247", left: "#08040c", right: "#100716" }
+    { id: "crimson", name: "Kızıl",    accent: "#ef4444", bright: "#f87171", rgb: "239, 68, 68",  left: "#0c0404", right: "#150707" },
+    { id: "violet",  name: "Mor",      accent: "#a855f7", bright: "#c084fc", rgb: "168, 85, 247", left: "#08040c", right: "#100716" }
   ];
 
   /* =========================================================
      2. TÜM TÜRLER VE ÜLKELER (Türkiye En Başta)
      ========================================================= */
   const DEFAULT_GENRES = [
-    { id: "synthwave",  name: "Synthwave",  tag: "synthwave",  icon: "music" },
-    { id: "darkwave",   name: "Darkwave",   tag: "darkwave",   icon: "moon" },
-    { id: "cyberpunk",  name: "Cyberpunk",  tag: "cyberpunk",  icon: "cpu" },
-    { id: "80s",        name: "80'ler",     tag: "80s",        icon: "disc" },
-    { id: "90s",        name: "90'lar",     tag: "90s",        icon: "radio" },
-    { id: "turkish",    name: "Türkçe",     tag: "turkish",    icon: "star" },
-    { id: "turku",      name: "Türkü",      tag: "turkish folk", icon: "music" },
-    { id: "arabesk",    name: "Arabesk",    tag: "arabesk",    icon: "heart" },
-    { id: "country",    name: "Country",    tag: "country",    icon: "compass" },
-    { id: "lofi",       name: "Lo-Fi",      tag: "lofi",       icon: "coffee" },
-    { id: "chill",      name: "Chill",      tag: "chillout",   icon: "moon" },
-    { id: "rock",       name: "Rock",       tag: "rock",       icon: "zap" },
-    { id: "metal",      name: "Metal",      tag: "metal",      icon: "zap" },
-    { id: "electronic", name: "Elektronik", tag: "electronic", icon: "cpu" },
-    { id: "jazz",       name: "Caz",        tag: "jazz",       icon: "music" },
-    { id: "classical",  name: "Klasik",     tag: "classical",  icon: "disc" },
-    { id: "pop",        name: "Pop",        tag: "pop",        icon: "radio" },
-    { id: "hiphop",     name: "Hip-Hop",    tag: "hiphop",     icon: "disc" },
-    { id: "blues",      name: "Blues",      tag: "blues",      icon: "music" },
-    { id: "news",       name: "Haber",      tag: "news",       icon: "radio" }
+    { id: "synthwave",  name: "Synthwave",  tag: "synthwave",    match: ["synthwave", "retrowave", "outrun"], icon: "music" },
+    { id: "darkwave",   name: "Darkwave",   tag: "darkwave",     match: ["darkwave", "coldwave", "goth"], icon: "moon" },
+    { id: "cyberpunk",  name: "Cyberpunk",  tag: "cyberpunk",    match: ["cyberpunk", "industrial", "ebm"], icon: "cpu" },
+    { id: "80s",        name: "80'ler",     tag: "80s",          match: ["80s", "80's", "eighties"], icon: "disc" },
+    { id: "90s",        name: "90'lar",     tag: "90s",          match: ["90s", "90's", "nineties"], icon: "radio" },
+    { id: "turkish",    name: "Türkçe",     tag: "turkish",      match: ["turkish", "türkçe", "turkce"], icon: "star" },
+    { id: "turku",      name: "Türkü",      tag: "turkish folk", match: ["turkish folk", "türkü", "turku", "folk"], icon: "music" },
+    { id: "arabesk",    name: "Arabesk",    tag: "arabesk",      match: ["arabesk", "arabesque", "fantazi"], icon: "heart" },
+    { id: "country",    name: "Country",    tag: "country",      match: ["country", "americana", "bluegrass"], icon: "compass" },
+    { id: "lofi",       name: "Lo-Fi",      tag: "lofi",         match: ["lofi", "lo-fi", "chillhop"], icon: "coffee" },
+    { id: "chill",      name: "Chill",      tag: "chillout",     match: ["chill", "chillout", "ambient", "downtempo"], icon: "moon" },
+    { id: "rock",       name: "Rock",       tag: "rock",         match: ["rock", "alternative", "indie"], icon: "zap" },
+    { id: "metal",      name: "Metal",      tag: "metal",        match: ["metal", "heavy", "hardrock"], icon: "zap" },
+    { id: "electronic", name: "Elektronik", tag: "electronic",   match: ["electronic", "dance", "house", "techno", "trance", "clubbing"], icon: "cpu" },
+    { id: "jazz",       name: "Caz",        tag: "jazz",         match: ["jazz", "smooth jazz", "swing"], icon: "music" },
+    { id: "classical",  name: "Klasik",     tag: "classical",    match: ["classical", "classic", "symphony", "opera"], icon: "disc" },
+    { id: "pop",        name: "Pop",        tag: "pop",          match: ["pop", "hits", "top 40"], icon: "radio" },
+    { id: "hiphop",     name: "Hip-Hop",    tag: "hiphop",       match: ["hiphop", "hip-hop", "rap", "r&b"], icon: "disc" },
+    { id: "blues",      name: "Blues",      tag: "blues",        match: ["blues", "soul"], icon: "music" },
+    { id: "news",       name: "Haber",      tag: "news",         match: ["news", "haber", "talk", "spor"], icon: "radio" }
   ];
 
   const COUNTRIES = [
@@ -1179,6 +1202,8 @@
   let customLists = JSON.parse(localStorage.getItem(STORAGE.CUSTOM_LISTS) || '{"Gece Sürüşü": []}');
 
   let leftMode = "genres"; // 'genres' | 'countries' | 'lists'
+  let selectedCountry = null; // null = Tüm Dünya, veya { code: "TR", name: "Türkiye" }
+  let countryStationPool = []; // Seçili ülkenin kanalları
   let activeLeftId = genreOrder[0] || "synthwave";
   let currentStations = [];
   let currentStation = null;
@@ -1279,6 +1304,7 @@
     map[uuid] = Date.now();
     localStorage.setItem(STORAGE.DEAD, JSON.stringify(map));
     currentStations = currentStations.filter(s => s.stationuuid !== uuid);
+    countryStationPool = countryStationPool.filter(s => s.stationuuid !== uuid);
     renderStations();
     updateDeadCounter();
   }
@@ -1338,7 +1364,7 @@
   }
 
   /* =========================================================
-     7. API VERİ ÇEKME & KALİTE SIRALAMA
+     7. API VERİ ÇEKME, ÜLKE -> TÜR FİLTRELEME & KALİTE SIRALAMA
      ========================================================= */
   async function fetchFromMirrors(paramsObj) {
     const qs = new URLSearchParams(paramsObj).toString();
@@ -1382,8 +1408,83 @@
     return filtered;
   }
 
+  function stationMatchesGenre(st, genreObj) {
+    const hay = `${st.tags || ""} ${st.name || ""}`.toLowerCase();
+    return (genreObj.match || [genreObj.tag]).some(kw => hay.includes(kw.toLowerCase()));
+  }
+
+  /* Ülke seçildiğinde çalışır: Türlere döner ve ülkeye göre türleri & kanalları günceller */
+  async function selectCountryAndSwitchToGenres(countryObj) {
+    selectedCountry = countryObj; // null ise Tüm Dünya
+    leftMode = "genres";
+
+    if (!selectedCountry) {
+      countryStationPool = [];
+      return loadByGenre(getOrderedGenres()[0]);
+    }
+
+    activeLeftId = "__country_all";
+    document.getElementById("panelHeaderTitle").textContent = `${selectedCountry.name} • Tümü`;
+    document.getElementById("panelCountLabel").textContent = "Yükleniyor...";
+    renderLeftMenu();
+
+    try {
+      const data = await fetchFromMirrors({
+        countrycode: selectedCountry.code,
+        limit: "250",
+        hidebroken: "true",
+        is_https: settings.httpsOnly ? "true" : "false",
+        order: "clickcount",
+        reverse: "true"
+      });
+      countryStationPool = filterAndSortStations(data);
+      currentStations = [...countryStationPool];
+      renderLeftMenu(); // Ülkeye göre mevcut türleri güncelle
+      renderStations();
+    } catch {
+      document.getElementById("panelCountLabel").textContent = "Bağlantı hatası";
+    }
+  }
+
   async function loadByGenre(genreObj) {
     activeLeftId = genreObj.id;
+
+    // Eğer bir ülke seçiliyse, o ülkenin o türdeki kanallarını getir
+    if (selectedCountry) {
+      document.getElementById("panelHeaderTitle").textContent = `${selectedCountry.name} • ${genreObj.name}`;
+      renderLeftMenu();
+
+      if (genreObj.id === "__country_all") {
+        currentStations = [...countryStationPool];
+        renderStations();
+        return;
+      }
+
+      // Önce havuzdan anında eşleştir, ayrıca API'den de ülke+tür sorgusuyla zenginleştir
+      const localMatches = countryStationPool.filter(st => stationMatchesGenre(st, genreObj));
+      currentStations = localMatches;
+      renderStations();
+
+      try {
+        const remoteData = await fetchFromMirrors({
+          countrycode: selectedCountry.code,
+          tag: genreObj.tag,
+          limit: "65",
+          hidebroken: "true",
+          is_https: settings.httpsOnly ? "true" : "false",
+          order: "clickcount",
+          reverse: "true"
+        });
+        const merged = filterAndSortStations([...localMatches, ...remoteData]);
+        if (activeLeftId === genreObj.id && selectedCountry) {
+          currentStations = merged;
+          renderStations();
+        }
+      } catch { /* yereldeki sonuçlar kalsın */ }
+      return;
+    }
+
+    // Ülke seçili değilse (Tüm Dünya)
     document.getElementById("panelHeaderTitle").textContent = genreObj.name;
     document.getElementById("panelCountLabel").textContent = "Yükleniyor...";
     renderLeftMenu();
@@ -1392,28 +1493,6 @@
       const data = await fetchFromMirrors({
         tag: genreObj.tag,
         limit: "65",
-        hidebroken: "true",
-        is_https: settings.httpsOnly ? "true" : "false",
-        order: "clickcount",
-        reverse: "true"
-      });
-      currentStations = filterAndSortStations(data);
-      renderStations();
-    } catch {
-      document.getElementById("panelCountLabel").textContent = "Bağlantı hatası";
-    }
-  }
-
-  async function loadByCountry(countryObj) {
-    activeLeftId = countryObj.code;
-    document.getElementById("panelHeaderTitle").textContent = countryObj.name;
-    document.getElementById("panelCountLabel").textContent = "Yükleniyor...";
-    renderLeftMenu();
-
-    try {
-      const data = await fetchFromMirrors({
-        countrycode: countryObj.code,
-        limit: "80",
         hidebroken: "true",
         is_https: settings.httpsOnly ? "true" : "false",
         order: "clickcount",
@@ -1446,22 +1525,28 @@
   async function searchStations(query) {
     const q = query.trim();
     if (!q) {
-      const firstGenre = getOrderedGenres()[0];
       leftMode = "genres";
-      return loadByGenre(firstGenre);
+      if (selectedCountry) {
+        return loadByGenre({ id: "__country_all", name: "Tümü" });
+      }
+      return loadByGenre(getOrderedGenres()[0]);
     }
-    document.getElementById("panelHeaderTitle").textContent = `"${q}"`;
+    document.getElementById("panelHeaderTitle").textContent = selectedCountry
+      ? `${selectedCountry.name} • "${q}"`
+      : `"${q}"`;
     document.getElementById("panelCountLabel").textContent = "Aranıyor...";
 
     try {
-      const data = await fetchFromMirrors({
+      const params = {
         name: q,
         limit: "65",
         hidebroken: "true",
         is_https: settings.httpsOnly ? "true" : "false",
         order: "clickcount",
         reverse: "true"
-      });
+      };
+      if (selectedCountry) params.countrycode = selectedCountry.code;
+      const data = await fetchFromMirrors(params);
       currentStations = filterAndSortStations(data);
       renderStations();
     } catch {
@@ -1475,29 +1560,59 @@
   function renderLeftMenu() {
     const container = document.getElementById("leftList");
     const btnCountries = document.getElementById("btnCountries");
+    const countriesBtnLabel = document.getElementById("countriesBtnLabel");
     const btnLists = document.getElementById("btnLists");
     const backBtn = document.getElementById("backToGenresBtn");
 
-    btnCountries.classList.toggle("active", leftMode === "countries");
+    // Üstteki Ülkeler butonu seçili ülkeyi gösterir
+    countriesBtnLabel.textContent = selectedCountry ? selectedCountry.name : "Ülkeler";
+    btnCountries.classList.toggle("active", leftMode === "countries" || Boolean(selectedCountry));
     btnLists.classList.toggle("active", leftMode === "lists");
     backBtn.classList.toggle("visible", leftMode !== "genres");
 
     container.innerHTML = "";
 
     if (leftMode === "genres") {
-      getOrderedGenres().forEach(g => {
-        const btn = document.createElement("button");
-        btn.className = "menu-item" + (activeLeftId === g.id ? " active" : "");
-        btn.innerHTML = `${getIconSvg(g.icon)}<span class="label">${g.name}</span>`;
-        btn.onclick = () => loadByGenre(g);
-        container.appendChild(btn);
-      });
+      let genresToShow = getOrderedGenres();
+
+      // Ülke seçiliyse: en başa "Tümü" koy ve o ülkede kanalı bulunan türleri göster
+      if (selectedCountry) {
+        const allItem = { id: "__country_all", name: `Tümü (${countryStationPool.length})`, icon: "globe" };
+        const matchedGenres = countryStationPool.length > 0
+          ? genresToShow.filter(g => countryStationPool.some(st => stationMatchesGenre(st, g)))
+          : genresToShow;
+
+        const finalGenres = [allItem, ...(matchedGenres.length > 0 ? matchedGenres : genresToShow)];
+
+        finalGenres.forEach(g => {
+          const btn = document.createElement("button");
+          btn.className = "menu-item" + (activeLeftId === g.id ? " active" : "");
+          btn.innerHTML = `${getIconSvg(g.icon)}<span class="label">${g.name}</span>`;
+          btn.onclick = () => loadByGenre(g);
+          container.appendChild(btn);
+        });
+      } else {
+        genresToShow.forEach(g => {
+          const btn = document.createElement("button");
+          btn.className = "menu-item" + (activeLeftId === g.id ? " active" : "");
+          btn.innerHTML = `${getIconSvg(g.icon)}<span class="label">${g.name}</span>`;
+          btn.onclick = () => loadByGenre(g);
+          container.appendChild(btn);
+        });
+      }
     } else if (leftMode === "countries") {
+      // En üstte Tüm Dünya (Ülke filtresini sıfırla)
+      const allWorldBtn = document.createElement("button");
+      allWorldBtn.className = "menu-item" + (!selectedCountry ? " active" : "");
+      allWorldBtn.innerHTML = `${getIconSvg("globe")}<span class="label">Tüm Dünya</span>`;
+      allWorldBtn.onclick = () => selectCountryAndSwitchToGenres(null);
+      container.appendChild(allWorldBtn);
+
       COUNTRIES.forEach(c => {
         const btn = document.createElement("button");
-        btn.className = "menu-item" + (activeLeftId === c.code ? " active" : "");
+        btn.className = "menu-item" + (selectedCountry?.code === c.code ? " active" : "");
         btn.innerHTML = `${getIconSvg("globe")}<span class="label">${c.name}</span>`;
-        btn.onclick = () => loadByCountry(c);
+        btn.onclick = () => selectCountryAndSwitchToGenres(c);
         container.appendChild(btn);
       });
     } else if (leftMode === "lists") {
@@ -1585,7 +1700,6 @@
         </div>
       `;
 
-      // Kart tıklama: İlk dokunuşta çalar; zaten aktif olan karta ikinci kez dokununca Tam Ekran Player açılır
       card.onclick = (e) => {
         if (e.target.closest(".card-play-btn")) {
           e.stopPropagation();
@@ -1623,7 +1737,6 @@
     playTimerSec = 0;
     const streamUrl = st.url_resolved || st.url;
 
-    // Son çalınanlara ekle
     recentStations = [st, ...recentStations.filter(x => x.stationuuid !== st.stationuuid)].slice(0, 30);
     localStorage.setItem(STORAGE.RECENT, JSON.stringify(recentStations));
 
@@ -1680,7 +1793,6 @@
     }
   }
 
-  /* Tam Ekran Player Ekolayzır Çizgisi */
   function initEqBars() {
     const container = document.getElementById("fpEqBars");
     container.innerHTML = "";
@@ -1709,7 +1821,6 @@
         bar.style.height = "8px";
         return;
       }
-      // Ortaya doğru yükselen simetrik canlı dalga formu
       const distFromCenter = Math.abs(i - total / 2) / (total / 2);
       const envelope = 1 - distFromCenter * 0.65;
       const h = Math.max(8, Math.round((12 + Math.random() * 58) * envelope));
@@ -1746,7 +1857,6 @@
     favBtn.querySelector("svg").setAttribute("fill", liked ? "currentColor" : "none");
   }
 
-  /* Tam Ekran Player Sağa / Sola Kaydırma (Swipe) ile Kanal Değişimi */
   (function bindPlayerSwipe() {
     const fp = document.getElementById("fullPlayer");
     const viz = document.getElementById("fpVisualizerZone");
@@ -1772,8 +1882,8 @@
     fp.addEventListener("touchend", () => {
       viz.style.transform = "translateX(0)";
       if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX < 0) playAdjacentStation(1);  // Sola kaydır -> Sonraki kanal
-        else playAdjacentStation(-1);            // Sağa kaydır -> Önceki kanal
+        if (deltaX < 0) playAdjacentStation(1);
+        else playAdjacentStation(-1);
       } else if (deltaY > 85 && Math.abs(deltaY) > Math.abs(deltaX)) {
         closeFullPlayer();
       }
@@ -1887,17 +1997,21 @@
   document.getElementById("btnCountries").onclick = () => {
     if (leftMode === "countries") {
       leftMode = "genres";
-      loadByGenre(getOrderedGenres()[0]);
+      renderLeftMenu();
     } else {
       leftMode = "countries";
-      loadByCountry(COUNTRIES[0]); // Türkiye en başta
+      renderLeftMenu();
     }
   };
 
   document.getElementById("btnLists").onclick = () => {
     if (leftMode === "lists") {
       leftMode = "genres";
-      loadByGenre(getOrderedGenres()[0]);
+      if (selectedCountry) {
+        loadByGenre({ id: "__country_all", name: "Tümü" });
+      } else {
+        loadByGenre(getOrderedGenres()[0]);
+      }
     } else {
       leftMode = "lists";
       loadByList("__favs");
@@ -1906,7 +2020,11 @@
 
   document.getElementById("backToGenresBtn").onclick = () => {
     leftMode = "genres";
-    loadByGenre(getOrderedGenres()[0]);
+    if (selectedCountry) {
+      loadByGenre({ id: "__country_all", name: "Tümü" });
+    } else {
+      loadByGenre(getOrderedGenres()[0]);
+    }
   };
 
   document.getElementById("searchInput").addEventListener("input", (e) => {

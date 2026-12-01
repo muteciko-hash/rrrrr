@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Radyo PWA" />
+  <meta name="theme-color" content="#000000" />
+  <title>Kişisel Radyo PWA</title>
+  <link id="apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <style>
+    :root {
+      --bg-void: #000000;
+      --bg-left: #030a07;
+      --bg-right: #07130e;
+      --card-bg: rgba(255, 255, 255, 0.045);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --pill-bg: rgba(255, 255, 255, 0.05);
+      --text-main: #f3f6f4;
+      --text-muted: #8a9b92;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-rgb: 16, 185, 129;
+      --active-tab-bg: #f4f7f5;
+      --active-tab-text: #04130c;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: max(var(--safe-top), 10px);
+      background: radial-gradient(circle at 20% 0%, rgba(var(--accent-rgb), 0.16), transparent 48%), var(--bg-void);
+    }
+
+    /* Üst Arama & Ayarlar Barı */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 13px;
+      background: rgba(10, 14, 13, 0.92);
+      border: 1.5px solid rgba(var(--accent-rgb), 0.65);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.24), inset 0 0 8px rgba(var(--accent-rgb), 0.1);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.42), inset 0 0 10px rgba(var(--accent-rgb), 0.15);
+    }
+
+    .search-box input {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      letter-spacing: -0.01em;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon-btn {
+      background: none;
+      border: none;
+      color: var(--accent-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 6px;
+      cursor: pointer;
+    }
+
+    .settings-trigger {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      background: rgba(var(--accent-rgb), 0.1);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .settings-trigger:active {
+      transform: scale(0.94);
+    }
+
+    /* İki Bölmeli Ana Ekran */
+    .split-container {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      border-top: 1px solid rgba(var(--accent-rgb), 0.14);
+    }
+
+    /* Sol Menü Sütunu */
+    .left-sidebar {
+      width: 40%;
+      min-width: 146px;
+      max-width: 185px;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.14) 0%, var(--bg-left) 42%, #000000 100%);
+      padding-bottom: var(--safe-bottom);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Üst 2 Buton: Boşluksuz Tam Genişlik */
+    .top-nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 8px 8px 8px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .nav-mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 56px;
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-mode-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent-bright);
+    }
+
+    .nav-mode-btn.active {
+      background: rgba(var(--accent-rgb), 0.26);
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .back-genres-bar {
+      margin: 0 8px 6px 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      color: var(--accent-bright);
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .back-genres-bar.visible {
+      display: flex;
+    }
+
+    /* Sol Kaydırılabilir Tür/Ülke/Liste Alanı */
+    .left-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 0 24px 8px;
+      scrollbar-width: none;
+    }
+
+    .left-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .menu-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: calc(100% - 8px);
+      min-height: 44px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: var(--pill-bg);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .menu-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .menu-item span.label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Aktif Sol Sekme & Sağa Kusursuz Geçiş */
+    .menu-item.active {
+      width: 100%;
+      border-radius: 22px 0 0 22px;
+      background: var(--active-tab-bg);
+      color: var(--active-tab-text);
+      font-weight: 700;
+      border-color: transparent;
+      box-shadow: -4px 0 18px rgba(var(--accent-rgb), 0.28);
+    }
+
+    .menu-item.active svg {
+      stroke: var(--accent);
+      opacity: 1;
+    }
+
+    .menu-item.active::before,
+    .menu-item.active::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .menu-item.active::before {
+      top: -14px;
+      background: radial-gradient(circle at 0 0, transparent 14px, var(--active-tab-bg) 14.5px);
+    }
+
+    .menu-item.active::after {
+      bottom: -14px;
+      background: radial-gradient(circle at 0 100%, transparent 14px, var(--active-tab-bg) 14.5px);
+    }
+
+    /* Sağ Kanal Listesi Alanı */
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.12) 0%, var(--bg-right) 35%, #020504 100%);
+      border-left: 1px solid rgba(var(--accent-rgb), 0.16);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .panel-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px 4px 12px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .station-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px 28px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      scrollbar-width: none;
+    }
+
+    .station-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Kanal Kartı */
+    .station-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+
+    .station-card:active {
+      transform: scale(0.985);
+    }
+
+    .station-card.playing {
+      padding: 15px 12px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24), rgba(10, 16, 13, 0.95));
+      border: 1.5px solid var(--accent-bright);
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.26);
+    }
+
+    .st-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .st-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .station-card.playing .st-name {
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .st-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .st-tag {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .st-kbps {
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .st-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      padding-right: 2px;
+    }
+
+    .mini-eq i {
+      display: block;
+      width: 2.5px;
+      background: var(--accent-bright);
+      border-radius: 2px;
+      animation: eqBounce 0.9s infinite ease-in-out;
+    }
+
+    .mini-eq i:nth-child(1) { height: 7px; animation-delay: 0s; }
+    .mini-eq i:nth-child(2) { height: 15px; animation-delay: 0.2s; }
+    .mini-eq i:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+    .mini-eq i:nth-child(4) { height: 14px; animation-delay: 0.15s; }
+
+    .mini-eq.paused i {
+      animation-play-state: paused;
+      height: 5px !important;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+
+    .card-play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fav-dot-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fav-dot-btn.liked {
+      color: var(--accent-bright);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 14px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       TAM EKRAN PLAYER (Referans Soldaki Siyah Kart & Ekolayzır)
+       ========================================================= */
+    .full-player {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 42%, rgba(var(--accent-rgb), 0.14), #0e0f10 58%, #070708 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(var(--safe-top), 18px) 22px max(var(--safe-bottom), 28px) 22px;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      touch-action: pan-y;
+    }
+
+    .full-player.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fp-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fp-header-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Merkezdeki İç İçe Halkalar ve Ekolayzır Çizgisi */
+    .fp-visualizer-zone {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .ring-1 { width: 256px; height: 256px; }
+    .ring-2 { width: 194px; height: 194px; background: rgba(255, 255, 255, 0.024); }
+    .ring-3 {
+      width: 132px;
+      height: 132px;
+      background: rgba(var(--accent-rgb), 0.08);
+      border-color: rgba(var(--accent-rgb), 0.22);
+      box-shadow: 0 0 36px rgba(var(--accent-rgb), 0.16);
+    }
+
+    .eq-wave-line {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 76px;
+      width: 270px;
+    }
+
+    .eq-bar {
+      width: 3.5px;
+      height: 14px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #ffffff 0%, var(--accent-bright) 100%);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45);
+      transition: height 0.14s ease;
+    }
+
+    .fp-info-block {
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    .fp-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .fp-subtitle {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 18px;
+    }
+
+    .fp-swipe-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Referanstaki Yatay Canlı İlerleme Çizgisi */
+    .fp-stream-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fp-track {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .fp-track-fill {
+      width: 48%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .fp-track-fill::after {
+      content: "";
+      position: absolute;
+      right: -4px;
+      top: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+
+    /* Alt Kontrol Butonları */
+    .fp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 310px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .fp-ctrl-sm {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .fp-ctrl-sm.liked {
+      color: var(--accent-bright);
+    }
+
+    .fp-ctrl-main {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(var(--accent-rgb), 0.5);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.25);
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       AYARLAR & LİSTE MODALI
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      background: #0a0d0c;
+      border-top: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px max(var(--safe-bottom), 20px) 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-right: 2px;
+    }
+
+    .setting-group {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .setting-group-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+      margin-bottom: 10px;
+    }
+
+    /* 5 Tema Seçici */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .theme-swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--text-main);
+      font-size: 0.66rem;
+      cursor: pointer;
+    }
+
+    .theme-swatch.active {
+      border-color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.84rem;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    select.clean-select, input.clean-input {
+      background: #141917;
+      color: #ffffff;
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(var(--accent-rgb), 0.5);
+      background: rgba(var(--accent-rgb), 0.18);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+    }
+
+    /* Tür Sıralama Listesi */
+    .reorder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .reorder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.82rem;
+    }
+
+    .reorder-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tiny-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #252b28;
+      border-radius: 24px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    input:checked + .slider {
+      background: var(--accent);
+    }
+    input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Üst Arama & Ayarlar Çubuğu -->
+  <header class="top-bar">
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="Kanal veya tür ara..." autocomplete="off" />
+      <button class="search-icon-btn" id="searchActionBtn" aria-label="Ara">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+        </svg>
+      </button>
+    </div>
+    <button class="settings-trigger" id="openSettingsBtn" aria-label="Ayarlar">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- İki Bölmeli Ana Ekran -->
+  <main class="split-container">
+    <!-- Sol Menü -->
+    <aside class="left-sidebar">
+      <div class="top-nav-grid">
+        <button class="nav-mode-btn" id="btnCountries">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Ülkeler</span>
+        </button>
+        <button class="nav-mode-btn" id="btnLists">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>Listeler</span>
+        </button>
+      </div>
+
+      <button class="back-genres-bar" id="backToGenresBtn">← Türlere Dön</button>
+      <div class="left-scroll" id="leftList"></div>
+    </aside>
+
+    <!-- Sağ Kanal Listesi -->
+    <section class="right-panel">
+      <div class="panel-status-strip">
+        <span id="panelHeaderTitle">Synthwave</span>
+        <span id="panelCountLabel">Yükleniyor...</span>
+      </div>
+      <div class="station-scroll" id="stationList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Tam Ekran Siyah Player (Çift Dokunuşta Açılır) -->
+<div class="full-player" id="fullPlayer">
+  <div class="fp-top">
+    <button class="fp-icon-btn" id="closeFullPlayerBtn" aria-label="Küçült">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </button>
+    <span class="fp-header-label">CANLI YAYIN</span>
+    <button class="fp-icon-btn" id="fpAddToListBtn" aria-label="Listeye Ekle">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+  </div>
+
+  <div class="fp-visualizer-zone" id="fpVisualizerZone">
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+    <div class="eq-wave-line" id="fpEqBars"></div>
+  </div>
+
+  <div class="fp-info-block">
+    <div class="fp-title" id="fpTitle">Kanal Seçilmedi</div>
+    <div class="fp-subtitle" id="fpSubtitle">HAZIR</div>
+    <div class="fp-swipe-hint">← Kanal değiştirmek için sağa veya sola kaydır →</div>
+
+    <div class="fp-stream-line">
+      <span id="fpElapsed">00:00</span>
+      <div class="fp-track"><div class="fp-track-fill"></div></div>
+      <span id="fpCodecBadge">LIVE</span>
+    </div>
+
+    <div class="fp-controls">
+      <button class="fp-ctrl-sm" id="fpPrevBtn" aria-label="Önceki Kanal">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="19 20 9 12 19 4 19 20"></polygon>
+          <rect x="5" y="4" width="2.5" height="16"></rect>
+        </svg>
+      </button>
+
+      <button class="fp-ctrl-main" id="fpPlayPauseBtn" aria-label="Oynat / Duraklat">
+        <svg id="fpPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+      </button>
+
+      <button class="fp-ctrl-sm" id="fpNextBtn" aria-label="Sonraki Kanal">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 4 15 12 5 20 5 4"></polygon>
+          <rect x="16.5" y="4" width="2.5" height="16"></rect>
+        </svg>
+      </button>
+
+      <button class="fp-ctrl-sm" id="fpFavBtn" aria-label="Favorilere Ekle">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Ayarlar Modalı -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2>Ayarlar</h2>
+      <button class="tiny-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- 5 Tema Seçimi -->
+      <div class="setting-group">
+        <div class="setting-group-title">Tema Rengi (5 OLED Modu)</div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <!-- Ses Kalitesi & Kanal Sağlık Kontrolü -->
+      <div class="setting-group">
+        <div class="setting-group-title">Ses Kalitesi ve Akıllı Temizleyici</div>
+        <div class="setting-row">
+          <span>Ses Kalitesi Önceliği</span>
+          <select class="clean-select" id="qualitySelect">
+            <option value="high">En Yüksek (320/192 kbps)</option>
+            <option value="balanced">Dengeli (Tümü)</option>
+            <option value="saver">Mobil Veri Dostu (≤128 kbps)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span>Bozuk Kanalı Otomatik Çıkar</span>
+          <label class="switch">
+            <input type="checkbox" id="autoPruneToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span>Sadece iOS HTTPS Yayınları</span>
+          <label class="switch">
+            <input type="checkbox" id="httpsOnlyToggle" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="action-btn" id="scanNowBtn">Çalışmayan Kanalları Şimdi Tara ve Temizle</button>
+        <button class="action-btn secondary" id="resetDeadBtn">Kara Listeyi Sıfırla (<span id="deadCountLabel">0</span>)</button>
+      </div>
+
+      <!-- Türleri Düzenle (Yukarı / Aşağı Sıralama) -->
+      <div class="setting-group">
+        <div class="setting-group-title">Türleri Düzenle (Ana Ekran Sırası)</div>
+        <div class="reorder-list" id="genreReorderList"></div>
+        <button class="action-btn secondary" id="resetOrderBtn">Varsayılan Sıraya Dön</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Özel Liste Oluşturma / Ekleme Modalı -->
+<div class="modal-overlay" id="listModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h2 id="listModalTitle">Listeye Ekle</h2>
+      <button class="tiny-btn" id="closeListModalBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <div class="setting-group-title">Yeni Özel Liste Oluştur</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" class="clean-input" id="newListNameInput" placeholder="Örn: Gece Sürüşü..." style="flex:1;" />
+          <button class="action-btn" id="createListBtn" style="width:auto; margin-top:0; padding:0 14px;">Oluştur</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-group-title">Mevcut Listelerim</div>
+        <div id="customListsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     1. 5 FARKLI OLED TEMA TANIMI (Kolayca yeni tema eklenebilir)
+     ========================================================= */
+  const THEMES = [
+    { id: "emerald", name: "Zümrüt", accent: "#10b981", bright: "#34d399", rgb: "16, 185, 129", left: "#030a07", right: "#07130e" },
+    { id: "cyan",    name: "Cyan",   accent: "#06b6d4", bright: "#22d3ee", rgb: "6, 182, 212",  left: "#03090c", right: "#061116" },
+    { id: "amber",   name: "Kehribar", accent: "#f59e0b", bright: "#fbbf24", rgb: "245, 158, 11", left: "#0b0803", right: "#140e05" },
+    { id: "crimson", name: "Kızıl",  accent: "#ef4444", bright: "#f87171", rgb: "239, 68, 68",  left: "#0c0404", right: "#150707" },
+    { id: "violet",  name: "Mor",    accent: "#a855f7", bright: "#c084fc", rgb: "168, 85, 247", left: "#08040c", right: "#100716" }
+  ];
+
+  /* =========================================================
+     2. TÜM TÜRLER VE ÜLKELER (Türkiye En Başta)
+     ========================================================= */
+  const DEFAULT_GENRES = [
+    { id: "synthwave",  name: "Synthwave",  tag: "synthwave",  icon: "music" },
+    { id: "darkwave",   name: "Darkwave",   tag: "darkwave",   icon: "moon" },
+    { id: "cyberpunk",  name: "Cyberpunk",  tag: "cyberpunk",  icon: "cpu" },
+    { id: "80s",        name: "80'ler",     tag: "80s",        icon: "disc" },
+    { id: "90s",        name: "90'lar",     tag: "90s",        icon: "radio" },
+    { id: "turkish",    name: "Türkçe",     tag: "turkish",    icon: "star" },
+    { id: "turku",      name: "Türkü",      tag: "turkish folk", icon: "music" },
+    { id: "arabesk",    name: "Arabesk",    tag: "arabesk",    icon: "heart" },
+    { id: "country",    name: "Country",    tag: "country",    icon: "compass" },
+    { id: "lofi",       name: "Lo-Fi",      tag: "lofi",       icon: "coffee" },
+    { id: "chill",      name: "Chill",      tag: "chillout",   icon: "moon" },
+    { id: "rock",       name: "Rock",       tag: "rock",       icon: "zap" },
+    { id: "metal",      name: "Metal",      tag: "metal",      icon: "zap" },
+    { id: "electronic", name: "Elektronik", tag: "electronic", icon: "cpu" },
+    { id: "jazz",       name: "Caz",        tag: "jazz",       icon: "music" },
+    { id: "classical",  name: "Klasik",     tag: "classical",  icon: "disc" },
+    { id: "pop",        name: "Pop",        tag: "pop",        icon: "radio" },
+    { id: "hiphop",     name: "Hip-Hop",    tag: "hiphop",     icon: "disc" },
+    { id: "blues",      name: "Blues",      tag: "blues",      icon: "music" },
+    { id: "news",       name: "Haber",      tag: "news",       icon: "radio" }
+  ];
+
+  const COUNTRIES = [
+    { code: "TR", name: "Türkiye" },
+    { code: "DE", name: "Almanya" },
+    { code: "GB", name: "İngiltere" },
+    { code: "US", name: "ABD" },
+    { code: "NL", name: "Hollanda" },
+    { code: "FR", name: "Fransa" },
+    { code: "SE", name: "İsveç" },
+    { code: "IT", name: "İtalya" },
+    { code: "ES", name: "İspanya" },
+    { code: "AZ", name: "Azerbaycan" },
+    { code: "RU", name: "Rusya" },
+    { code: "JP", name: "Japonya" },
+    { code: "GR", name: "Yunanistan" },
+    { code: "MK", name: "K. Makedonya" }
+  ];
+
+  const API_MIRRORS = [
+    "https://de1.api.radio-browser.info/json/stations/search",
+    "https://fi1.api.radio-browser.info/json/stations/search",
+    "https://at1.api.radio-browser.info/json/stations/search"
+  ];
+
+  /* =========================================================
+     3. KALICI DURUM VE VARSAYILAN AYARLAR
+     ========================================================= */
+  const STORAGE = {
+    SETTINGS: "rpwa_settings_v1",
+    GENRE_ORDER: "rpwa_genre_order_v1",
+    DEAD: "rpwa_dead_v1",
+    FAVS: "rpwa_favs_v1",
+    RECENT: "rpwa_recent_v1",
+    CUSTOM_LISTS: "rpwa_lists_v1"
+  };
+
+  let settings = Object.assign({
+    theme: "emerald",
+    quality: "high",
+    autoPrune: true,
+    httpsOnly: true
+  }, JSON.parse(localStorage.getItem(STORAGE.SETTINGS) || "{}"));
+
+  let genreOrder = JSON.parse(localStorage.getItem(STORAGE.GENRE_ORDER) || "null") || DEFAULT_GENRES.map(g => g.id);
+  let favorites = JSON.parse(localStorage.getItem(STORAGE.FAVS) || "[]");
+  let recentStations = JSON.parse(localStorage.getItem(STORAGE.RECENT) || "[]");
+  let customLists = JSON.parse(localStorage.getItem(STORAGE.CUSTOM_LISTS) || '{"Gece Sürüşü": []}');
+
+  let leftMode = "genres"; // 'genres' | 'countries' | 'lists'
+  let activeLeftId = genreOrder[0] || "synthwave";
+  let currentStations = [];
+  let currentStation = null;
+  let isPlaying = false;
+  let isScanning = false;
+  let playTimerSec = 0;
+  let searchDebounce = null;
+  let stationToAdd = null;
+
+  const audio = new Audio();
+  audio.preload = "none";
+
+  /* =========================================================
+     4. İKON YARDIMCISI & PWA MANIFEST OLUŞTURUCU
+     ========================================================= */
+  function getIconSvg(type) {
+    const map = {
+      music: '<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+      cpu: '<rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect>',
+      disc: '<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle>',
+      radio: '<circle cx="12" cy="12" r="2"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"></path>',
+      star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+      heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>',
+      compass: '<circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>',
+      coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>',
+      zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+      globe: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line>',
+      list: '<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>'
+    };
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${map[type] || map.radio}</svg>`;
+  }
+
+  function setupPwaMeta() {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#030a07"/><circle cx="256" cy="256" r="150" fill="none" stroke="#10b981" stroke-width="18"/><rect x="176" y="216" width="22" height="80" rx="11" fill="#34d399"/><rect x="218" y="166" width="22" height="180" rx="11" fill="#ffffff"/><rect x="260" y="196" width="22" height="120" rx="11" fill="#34d399"/><rect x="302" y="150" width="22" height="212" rx="11" fill="#ffffff"/></svg>`;
+    const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+    document.getElementById("apple-icon").href = iconUrl;
+
+    const manifest = {
+      name: "Kişisel Radyo PWA",
+      short_name: "Radyo",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#000000",
+      theme_color: "#000000",
+      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+    };
+    document.getElementById("pwa-manifest").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+  }
+
+  /* =========================================================
+     5. TEMA & AYAR YÖNETİMİ
+     ========================================================= */
+  function applyTheme(themeId) {
+    const t = THEMES.find(x => x.id === themeId) || THEMES[0];
+    settings.theme = t.id;
+    const root = document.documentElement.style;
+    root.setProperty("--accent", t.accent);
+    root.setProperty("--accent-bright", t.bright);
+    root.setProperty("--accent-rgb", t.rgb);
+    root.setProperty("--bg-left", t.left);
+    root.setProperty("--bg-right", t.right);
+    saveSettings();
+    renderThemeSwatches();
+  }
+
+  function saveSettings() {
+    localStorage.setItem(STORAGE.SETTINGS, JSON.stringify(settings));
+  }
+
+  function getOrderedGenres() {
+    const valid = genreOrder
+      .map(id => DEFAULT_GENRES.find(g => g.id === id))
+      .filter(Boolean);
+    DEFAULT_GENRES.forEach(g => {
+      if (!valid.find(v => v.id === g.id)) valid.push(g);
+    });
+    return valid;
+  }
+
+  /* =========================================================
+     6. ÖLÜ KANAL KARA LİSTESİ & SAĞLIK KONTROLÜ
+     ========================================================= */
+  function getDeadMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE.DEAD) || "{}");
+      const now = Date.now();
+      for (const k in raw) {
+        if (now - raw[k] > 24 * 60 * 60 * 1000) delete raw[k];
+      }
+      localStorage.setItem(STORAGE.DEAD, JSON.stringify(raw));
+      return raw;
+    } catch { return {}; }
+  }
+
+  function markStationDead(uuid) {
+    const map = getDeadMap();
+    map[uuid] = Date.now();
+    localStorage.setItem(STORAGE.DEAD, JSON.stringify(map));
+    currentStations = currentStations.filter(s => s.stationuuid !== uuid);
+    renderStations();
+    updateDeadCounter();
+  }
+
+  function updateDeadCounter() {
+    document.getElementById("deadCountLabel").textContent = Object.keys(getDeadMap()).length;
+  }
+
+  function testStreamUrl(url, timeoutMs = 4500) {
+    return new Promise(resolve => {
+      if (!url) return resolve(false);
+      if (settings.httpsOnly && !url.startsWith("https://")) return resolve(false);
+      const probe = new Audio();
+      probe.preload = "metadata";
+      let done = false;
+      const finish = ok => {
+        if (done) return;
+        done = true;
+        clearTimeout(t);
+        probe.src = "";
+        probe.load();
+        resolve(ok);
+      };
+      const t = setTimeout(() => finish(false), timeoutMs);
+      probe.addEventListener("loadedmetadata", () => finish(true), { once: true });
+      probe.addEventListener("canplay", () => finish(true), { once: true });
+      probe.addEventListener("error", () => finish(false), { once: true });
+      probe.src = url;
+    });
+  }
+
+  async function scanCurrentStations() {
+    if (isScanning || currentStations.length === 0) return;
+    isScanning = true;
+    const btn = document.getElementById("scanNowBtn");
+    const countLabel = document.getElementById("panelCountLabel");
+    let removed = 0;
+    const listCopy = [...currentStations];
+
+    for (let i = 0; i < listCopy.length; i++) {
+      const st = listCopy[i];
+      btn.textContent = `Taranıyor (${i + 1}/${listCopy.length}) • Silinen: ${removed}`;
+      countLabel.textContent = `Tarama ${i + 1}/${listCopy.length}`;
+      const ok = await testStreamUrl(st.url_resolved || st.url);
+      if (!ok) {
+        markStationDead(st.stationuuid);
+        removed++;
+      }
+    }
+
+    isScanning = false;
+    btn.textContent = `Tamamlandı (${removed} bozuk çıkarıldı)`;
+    setTimeout(() => {
+      btn.textContent = "Çalışmayan Kanalları Şimdi Tara ve Temizle";
+    }, 2500);
+    renderStations();
+  }
+
+  /* =========================================================
+     7. API VERİ ÇEKME & KALİTE SIRALAMA
+     ========================================================= */
+  async function fetchFromMirrors(paramsObj) {
+    const qs = new URLSearchParams(paramsObj).toString();
+    for (const base of API_MIRRORS) {
+      try {
+        const res = await fetch(`${base}?${qs}`);
+        if (res.ok) return await res.json();
+      } catch (e) { /* sonraki mirror dene */ }
+    }
+    throw new Error("API erişilemedi");
+  }
+
+  function filterAndSortStations(rawList) {
+    const deadMap = getDeadMap();
+    const seenNames = new Set();
+
+    let filtered = rawList.filter(s => {
+      const stream = s.url_resolved || s.url || "";
+      if (!stream) return false;
+      if (settings.httpsOnly && !stream.startsWith("https://")) return false;
+      if (deadMap[s.stationuuid]) return false;
+
+      const codec = (s.codec || "").toUpperCase();
+      if (codec && !["MP3", "AAC", "AAC+", "OGG"].includes(codec)) return false;
+
+      const cleanName = (s.name || "").trim().toLowerCase();
+      if (!cleanName || seenNames.has(cleanName)) return false;
+      seenNames.add(cleanName);
+      return true;
+    });
+
+    if (settings.quality === "high") {
+      filtered.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+    } else if (settings.quality === "saver") {
+      filtered.sort((a, b) => {
+        const aOk = (a.bitrate || 128) <= 128 ? 1 : 0;
+        const bOk = (b.bitrate || 128) <= 128 ? 1 : 0;
+        return bOk - aOk || (a.bitrate || 128) - (b.bitrate || 128);
+      });
+    }
+    return filtered;
+  }
+
+  async function loadByGenre(genreObj) {
+    activeLeftId = genreObj.id;
+    document.getElementById("panelHeaderTitle").textContent = genreObj.name;
+    document.getElementById("panelCountLabel").textContent = "Yükleniyor...";
+    renderLeftMenu();
+
+    try {
+      const data = await fetchFromMirrors({
+        tag: genreObj.tag,
+        limit: "65",
+        hidebroken: "true",
+        is_https: settings.httpsOnly ? "true" : "false",
+        order: "clickcount",
+        reverse: "true"
+      });
+      currentStations = filterAndSortStations(data);
+      renderStations();
+    } catch {
+      document.getElementById("panelCountLabel").textContent = "Bağlantı hatası";
+    }
+  }
+
+  async function loadByCountry(countryObj) {
+    activeLeftId = countryObj.code;
+    document.getElementById("panelHeaderTitle").textContent = countryObj.name;
+    document.getElementById("panelCountLabel").textContent = "Yükleniyor...";
+    renderLeftMenu();
+
+    try {
+      const data = await fetchFromMirrors({
+        countrycode: countryObj.code,
+        limit: "80",
+        hidebroken: "true",
+        is_https: settings.httpsOnly ? "true" : "false",
+        order: "clickcount",
+        reverse: "true"
+      });
+      currentStations = filterAndSortStations(data);
+      renderStations();
+    } catch {
+      document.getElementById("panelCountLabel").textContent = "Bağlantı hatası";
+    }
+  }
+
+  function loadByList(listKey) {
+    activeLeftId = listKey;
+    renderLeftMenu();
+
+    if (listKey === "__favs") {
+      document.getElementById("panelHeaderTitle").textContent = "Favorilerim";
+      currentStations = [...favorites];
+    } else if (listKey === "__recent") {
+      document.getElementById("panelHeaderTitle").textContent = "Son Çalınanlar";
+      currentStations = [...recentStations];
+    } else {
+      document.getElementById("panelHeaderTitle").textContent = listKey;
+      currentStations = [...(customLists[listKey] || [])];
+    }
+    renderStations();
+  }
+
+  async function searchStations(query) {
+    const q = query.trim();
+    if (!q) {
+      const firstGenre = getOrderedGenres()[0];
+      leftMode = "genres";
+      return loadByGenre(firstGenre);
+    }
+    document.getElementById("panelHeaderTitle").textContent = `"${q}"`;
+    document.getElementById("panelCountLabel").textContent = "Aranıyor...";
+
+    try {
+      const data = await fetchFromMirrors({
+        name: q,
+        limit: "65",
+        hidebroken: "true",
+        is_https: settings.httpsOnly ? "true" : "false",
+        order: "clickcount",
+        reverse: "true"
+      });
+      currentStations = filterAndSortStations(data);
+      renderStations();
+    } catch {
+      document.getElementById("panelCountLabel").textContent = "Arama hatası";
+    }
+  }
+
+  /* =========================================================
+     8. ARAYÜZ ÇİZİMİ (Sol Menü & Sağ Kanal Listesi)
+     ========================================================= */
+  function renderLeftMenu() {
+    const container = document.getElementById("leftList");
+    const btnCountries = document.getElementById("btnCountries");
+    const btnLists = document.getElementById("btnLists");
+    const backBtn = document.getElementById("backToGenresBtn");
+
+    btnCountries.classList.toggle("active", leftMode === "countries");
+    btnLists.classList.toggle("active", leftMode === "lists");
+    backBtn.classList.toggle("visible", leftMode !== "genres");
+
+    container.innerHTML = "";
+
+    if (leftMode === "genres") {
+      getOrderedGenres().forEach(g => {
+        const btn = document.createElement("button");
+        btn.className = "menu-item" + (activeLeftId === g.id ? " active" : "");
+        btn.innerHTML = `${getIconSvg(g.icon)}<span class="label">${g.name}</span>`;
+        btn.onclick = () => loadByGenre(g);
+        container.appendChild(btn);
+      });
+    } else if (leftMode === "countries") {
+      COUNTRIES.forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "menu-item" + (activeLeftId === c.code ? " active" : "");
+        btn.innerHTML = `${getIconSvg("globe")}<span class="label">${c.name}</span>`;
+        btn.onclick = () => loadByCountry(c);
+        container.appendChild(btn);
+      });
+    } else if (leftMode === "lists") {
+      const baseLists = [
+        { id: "__favs", name: `Favorilerim (${favorites.length})`, icon: "heart" },
+        { id: "__recent", name: `Son Çalınanlar`, icon: "disc" }
+      ];
+      Object.keys(customLists).forEach(k => {
+        baseLists.push({ id: k, name: `${k} (${customLists[k].length})`, icon: "list" });
+      });
+
+      baseLists.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "menu-item" + (activeLeftId === item.id ? " active" : "");
+        btn.innerHTML = `${getIconSvg(item.icon)}<span class="label">${item.name}</span>`;
+        btn.onclick = () => loadByList(item.id);
+        container.appendChild(btn);
+      });
+    }
+  }
+
+  function isFavorite(uuid) {
+    return favorites.some(f => f.stationuuid === uuid);
+  }
+
+  function toggleFavorite(st) {
+    if (!st) return;
+    if (isFavorite(st.stationuuid)) {
+      favorites = favorites.filter(f => f.stationuuid !== st.stationuuid);
+    } else {
+      favorites.unshift(st);
+    }
+    localStorage.setItem(STORAGE.FAVS, JSON.stringify(favorites));
+    if (leftMode === "lists" && activeLeftId === "__favs") {
+      currentStations = [...favorites];
+    }
+    renderStations();
+    renderLeftMenu();
+    syncFullPlayerUi();
+  }
+
+  function renderStations() {
+    const listEl = document.getElementById("stationList");
+    document.getElementById("panelCountLabel").textContent = `${currentStations.length} kanal`;
+    listEl.innerHTML = "";
+
+    if (currentStations.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">Bu kategoride gösterilecek uygun kanal bulunamadı.</div>`;
+      return;
+    }
+
+    currentStations.forEach(st => {
+      const isThisActive = currentStation && currentStation.stationuuid === st.stationuuid;
+      const card = document.createElement("div");
+      card.className = "station-card" + (isThisActive ? " playing" : "");
+
+      const subTag = (st.tags || st.countrycode || "Canlı").split(",")[0].trim();
+      const kbps = st.bitrate ? `${st.bitrate} kbps` : (st.codec || "AAC");
+      const liked = isFavorite(st.stationuuid);
+
+      card.innerHTML = `
+        <div class="st-main">
+          <div class="st-name">${escapeHtml(st.name)}</div>
+          <div class="st-meta">
+            <span class="st-tag">${escapeHtml(subTag)}</span>
+            <span class="st-kbps">${kbps}</span>
+          </div>
+        </div>
+        <div class="st-actions">
+          ${isThisActive ? `
+            <div class="mini-eq ${isPlaying ? "" : "paused"}"><i></i><i></i><i></i><i></i></div>
+            <button class="card-play-btn" aria-label="Duraklat / Oynat">
+              ${isPlaying
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>'
+              }
+            </button>
+          ` : `
+            <button class="fav-dot-btn ${liked ? "liked" : ""}" aria-label="Favori">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="${liked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
+          `}
+        </div>
+      `;
+
+      // Kart tıklama: İlk dokunuşta çalar; zaten aktif olan karta ikinci kez dokununca Tam Ekran Player açılır
+      card.onclick = (e) => {
+        if (e.target.closest(".card-play-btn")) {
+          e.stopPropagation();
+          togglePlayPause();
+          return;
+        }
+        if (e.target.closest(".fav-dot-btn")) {
+          e.stopPropagation();
+          toggleFavorite(st);
+          return;
+        }
+        if (isThisActive) {
+          openFullPlayer();
+        } else {
+          playStation(st);
+        }
+      };
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function escapeHtml(str) {
+    return (str || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  /* =========================================================
+     9. OYNATMA MOTORU, MEDIA SESSION & TAM EKRAN PLAYER
+     ========================================================= */
+  function playStation(st) {
+    if (!st) return;
+    currentStation = st;
+    playTimerSec = 0;
+    const streamUrl = st.url_resolved || st.url;
+
+    // Son çalınanlara ekle
+    recentStations = [st, ...recentStations.filter(x => x.stationuuid !== st.stationuuid)].slice(0, 30);
+    localStorage.setItem(STORAGE.RECENT, JSON.stringify(recentStations));
+
+    audio.src = streamUrl;
+    audio.play().then(() => {
+      isPlaying = true;
+      renderStations();
+      syncFullPlayerUi();
+      updateMediaSession(st);
+    }).catch(() => {
+      isPlaying = false;
+      if (settings.autoPrune) {
+        markStationDead(st.stationuuid);
+      }
+      renderStations();
+      syncFullPlayerUi();
+    });
+  }
+
+  function togglePlayPause() {
+    if (!currentStation) return;
+    if (audio.paused) {
+      audio.play().then(() => {
+        isPlaying = true;
+        renderStations();
+        syncFullPlayerUi();
+      });
+    } else {
+      audio.pause();
+      isPlaying = false;
+      renderStations();
+      syncFullPlayerUi();
+    }
+  }
+
+  function playAdjacentStation(step) {
+    if (!currentStations.length) return;
+    const idx = currentStations.findIndex(s => s.stationuuid === currentStation?.stationuuid);
+    const nextIdx = idx === -1 ? 0 : (idx + step + currentStations.length) % currentStations.length;
+    playStation(currentStations[nextIdx]);
+  }
+
+  function updateMediaSession(st) {
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: st.name,
+        artist: (st.tags || st.countrycode || "Canlı Radyo").split(",")[0],
+        album: "Kişisel Radyo PWA"
+      });
+      navigator.mediaSession.setActionHandler("play", () => togglePlayPause());
+      navigator.mediaSession.setActionHandler("pause", () => togglePlayPause());
+      navigator.mediaSession.setActionHandler("previoustrack", () => playAdjacentStation(-1));
+      navigator.mediaSession.setActionHandler("nexttrack", () => playAdjacentStation(1));
+    }
+  }
+
+  /* Tam Ekran Player Ekolayzır Çizgisi */
+  function initEqBars() {
+    const container = document.getElementById("fpEqBars");
+    container.innerHTML = "";
+    const barCount = 34;
+    for (let i = 0; i < barCount; i++) {
+      const bar = document.createElement("div");
+      bar.className = "eq-bar";
+      container.appendChild(bar);
+    }
+  }
+
+  setInterval(() => {
+    const bars = document.querySelectorAll("#fpEqBars .eq-bar");
+    const total = bars.length;
+    if (!total) return;
+
+    if (isPlaying) {
+      playTimerSec++;
+      const m = String(Math.floor(playTimerSec / 60)).padStart(2, "0");
+      const s = String(playTimerSec % 60).padStart(2, "0");
+      document.getElementById("fpElapsed").textContent = `${m}:${s}`;
+    }
+
+    bars.forEach((bar, i) => {
+      if (!isPlaying) {
+        bar.style.height = "8px";
+        return;
+      }
+      // Ortaya doğru yükselen simetrik canlı dalga formu
+      const distFromCenter = Math.abs(i - total / 2) / (total / 2);
+      const envelope = 1 - distFromCenter * 0.65;
+      const h = Math.max(8, Math.round((12 + Math.random() * 58) * envelope));
+      bar.style.height = `${h}px`;
+    });
+  }, 160);
+
+  function openFullPlayer() {
+    if (!currentStation) return;
+    syncFullPlayerUi();
+    document.getElementById("fullPlayer").classList.add("open");
+  }
+
+  function closeFullPlayer() {
+    document.getElementById("fullPlayer").classList.remove("open");
+  }
+
+  function syncFullPlayerUi() {
+    if (!currentStation) return;
+    document.getElementById("fpTitle").textContent = currentStation.name;
+    const tag = (currentStation.tags || currentStation.countrycode || "Canlı").split(",")[0];
+    const kbps = currentStation.bitrate ? `${currentStation.bitrate} KBPS` : "LIVE";
+    document.getElementById("fpSubtitle").textContent = `${tag} • ${kbps}`;
+    document.getElementById("fpCodecBadge").textContent = (currentStation.codec || "STREAM").toUpperCase();
+
+    const playIcon = document.getElementById("fpPlayIcon");
+    playIcon.innerHTML = isPlaying
+      ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
+      : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+
+    const favBtn = document.getElementById("fpFavBtn");
+    const liked = isFavorite(currentStation.stationuuid);
+    favBtn.classList.toggle("liked", liked);
+    favBtn.querySelector("svg").setAttribute("fill", liked ? "currentColor" : "none");
+  }
+
+  /* Tam Ekran Player Sağa / Sola Kaydırma (Swipe) ile Kanal Değişimi */
+  (function bindPlayerSwipe() {
+    const fp = document.getElementById("fullPlayer");
+    const viz = document.getElementById("fpVisualizerZone");
+    let startX = 0, startY = 0, deltaX = 0, deltaY = 0;
+
+    fp.addEventListener("touchstart", (e) => {
+      if (e.target.closest("button")) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      deltaX = 0;
+      deltaY = 0;
+    }, { passive: true });
+
+    fp.addEventListener("touchmove", (e) => {
+      if (!startX) return;
+      deltaX = e.touches[0].clientX - startX;
+      deltaY = e.touches[0].clientY - startY;
+      if (Math.abs(deltaX) > Math.abs(deltaY)) {
+        viz.style.transform = `translateX(${deltaX * 0.28}px)`;
+      }
+    }, { passive: true });
+
+    fp.addEventListener("touchend", () => {
+      viz.style.transform = "translateX(0)";
+      if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX < 0) playAdjacentStation(1);  // Sola kaydır -> Sonraki kanal
+        else playAdjacentStation(-1);            // Sağa kaydır -> Önceki kanal
+      } else if (deltaY > 85 && Math.abs(deltaY) > Math.abs(deltaX)) {
+        closeFullPlayer();
+      }
+      startX = 0;
+    });
+  })();
+
+  /* =========================================================
+     10. AYARLAR & ÖZEL LİSTE MODALLARI
+     ========================================================= */
+  function renderThemeSwatches() {
+    const grid = document.getElementById("themeGrid");
+    grid.innerHTML = "";
+    THEMES.forEach(t => {
+      const btn = document.createElement("button");
+      btn.className = "theme-swatch" + (settings.theme === t.id ? " active" : "");
+      btn.innerHTML = `
+        <span class="swatch-dot" style="background:${t.accent}; box-shadow:0 0 10px ${t.accent};"></span>
+        <span>${t.name}</span>
+      `;
+      btn.onclick = () => applyTheme(t.id);
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderGenreReorderList() {
+    const box = document.getElementById("genreReorderList");
+    box.innerHTML = "";
+    const ordered = getOrderedGenres();
+
+    ordered.forEach((g, idx) => {
+      const row = document.createElement("div");
+      row.className = "reorder-item";
+      row.innerHTML = `
+        <span>${idx + 1}. ${g.name}</span>
+        <div class="reorder-btns">
+          <button class="tiny-btn" data-dir="-1" ${idx === 0 ? "disabled" : ""}>▲</button>
+          <button class="tiny-btn" data-dir="1" ${idx === ordered.length - 1 ? "disabled" : ""}>▼</button>
+        </div>
+      `;
+      row.querySelectorAll("button").forEach(b => {
+        b.onclick = () => {
+          const dir = Number(b.dataset.dir);
+          const arr = ordered.map(x => x.id);
+          const swapIdx = idx + dir;
+          [arr[idx], arr[swapIdx]] = [arr[swapIdx], arr[idx]];
+          genreOrder = arr;
+          localStorage.setItem(STORAGE.GENRE_ORDER, JSON.stringify(genreOrder));
+          renderGenreReorderList();
+          if (leftMode === "genres") renderLeftMenu();
+        };
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function openListManager(st) {
+    stationToAdd = st || currentStation;
+    document.getElementById("listModalTitle").textContent = stationToAdd
+      ? `"${stationToAdd.name}" Ekle`
+      : "Listelerim";
+    renderCustomListsModal();
+    document.getElementById("listModal").classList.add("open");
+  }
+
+  function renderCustomListsModal() {
+    const container = document.getElementById("customListsContainer");
+    container.innerHTML = "";
+    Object.keys(customLists).forEach(listName => {
+      const arr = customLists[listName];
+      const alreadyIn = stationToAdd && arr.some(x => x.stationuuid === stationToAdd.stationuuid);
+
+      const row = document.createElement("div");
+      row.className = "reorder-item";
+      row.innerHTML = `
+        <span>${escapeHtml(listName)} (${arr.length})</span>
+        <div class="reorder-btns">
+          ${stationToAdd ? `<button class="tiny-btn" style="width:auto; padding:0 10px;">${alreadyIn ? "✓ Eklendi" : "+ Ekle"}</button>` : ""}
+          <button class="tiny-btn" data-del="1">Sil</button>
+        </div>
+      `;
+
+      const addBtn = row.querySelector("button:not([data-del])");
+      if (addBtn) {
+        addBtn.onclick = () => {
+          if (!alreadyIn) {
+            customLists[listName].unshift(stationToAdd);
+          } else {
+            customLists[listName] = customLists[listName].filter(x => x.stationuuid !== stationToAdd.stationuuid);
+          }
+          localStorage.setItem(STORAGE.CUSTOM_LISTS, JSON.stringify(customLists));
+          renderCustomListsModal();
+          if (leftMode === "lists") renderLeftMenu();
+        };
+      }
+
+      row.querySelector("[data-del]").onclick = () => {
+        delete customLists[listName];
+        localStorage.setItem(STORAGE.CUSTOM_LISTS, JSON.stringify(customLists));
+        renderCustomListsModal();
+        if (leftMode === "lists") renderLeftMenu();
+      };
+
+      container.appendChild(row);
+    });
+  }
+
+  /* =========================================================
+     11. OLAY DİNLEYİCİLERİ & BAŞLANGIÇ
+     ========================================================= */
+  document.getElementById("btnCountries").onclick = () => {
+    if (leftMode === "countries") {
+      leftMode = "genres";
+      loadByGenre(getOrderedGenres()[0]);
+    } else {
+      leftMode = "countries";
+      loadByCountry(COUNTRIES[0]); // Türkiye en başta
+    }
+  };
+
+  document.getElementById("btnLists").onclick = () => {
+    if (leftMode === "lists") {
+      leftMode = "genres";
+      loadByGenre(getOrderedGenres()[0]);
+    } else {
+      leftMode = "lists";
+      loadByList("__favs");
+    }
+  };
+
+  document.getElementById("backToGenresBtn").onclick = () => {
+    leftMode = "genres";
+    loadByGenre(getOrderedGenres()[0]);
+  };
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => searchStations(e.target.value), 420);
+  });
+
+  document.getElementById("openSettingsBtn").onclick = () => {
+    updateDeadCounter();
+    renderThemeSwatches();
+    renderGenreReorderList();
+    document.getElementById("qualitySelect").value = settings.quality;
+    document.getElementById("autoPruneToggle").checked = settings.autoPrune;
+    document.getElementById("httpsOnlyToggle").checked = settings.httpsOnly;
+    document.getElementById("settingsModal").classList.add("open");
+  };
+
+  document.getElementById("closeSettingsBtn").onclick = () => {
+    document.getElementById("settingsModal").classList.remove("open");
+  };
+
+  document.getElementById("qualitySelect").onchange = (e) => {
+    settings.quality = e.target.value;
+    saveSettings();
+    currentStations = filterAndSortStations(currentStations);
+    renderStations();
+  };
+
+  document.getElementById("autoPruneToggle").onchange = (e) => {
+    settings.autoPrune = e.target.checked;
+    saveSettings();
+  };
+
+  document.getElementById("httpsOnlyToggle").onchange = (e) => {
+    settings.httpsOnly = e.target.checked;
+    saveSettings();
+  };
+
+  document.getElementById("scanNowBtn").onclick = scanCurrentStations;
+
+  document.getElementById("resetDeadBtn").onclick = () => {
+    localStorage.removeItem(STORAGE.DEAD);
+    updateDeadCounter();
+  };
+
+  document.getElementById("resetOrderBtn").onclick = () => {
+    genreOrder = DEFAULT_GENRES.map(g => g.id);
+    localStorage.setItem(STORAGE.GENRE_ORDER, JSON.stringify(genreOrder));
+    renderGenreReorderList();
+    if (leftMode === "genres") renderLeftMenu();
+  };
+
+  document.getElementById("closeFullPlayerBtn").onclick = closeFullPlayer;
+  document.getElementById("fpPlayPauseBtn").onclick = togglePlayPause;
+  document.getElementById("fpPrevBtn").onclick = () => playAdjacentStation(-1);
+  document.getElementById("fpNextBtn").onclick = () => playAdjacentStation(1);
+  document.getElementById("fpFavBtn").onclick = () => toggleFavorite(currentStation);
+  document.getElementById("fpAddToListBtn").onclick = () => openListManager(currentStation);
+  document.getElementById("closeListModalBtn").onclick = () => document.getElementById("listModal").classList.remove("open");
+
+  document.getElementById("createListBtn").onclick = () => {
+    const inp = document.getElementById("newListNameInput");
+    const name = inp.value.trim();
+    if (!name) return;
+    if (!customLists[name]) customLists[name] = [];
+    localStorage.setItem(STORAGE.CUSTOM_LISTS, JSON.stringify(customLists));
+    inp.value = "";
+    renderCustomListsModal();
+    if (leftMode === "lists") renderLeftMenu();
+  };
+
+  // Başlangıç Çalıştırması
+  setupPwaMeta();
+  initEqBars();
+  applyTheme(settings.theme);
+  loadByGenre(getOrderedGenres()[0]);
+</script>
+</body>
+</html>

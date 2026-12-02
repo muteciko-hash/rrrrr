@@ -319,6 +319,9 @@ const GENRES=[
 ["rock","Rock","rock","zap"],["metal","Metal","metal","zap"],["electronic","Elektronik","electronic","cpu"],["jazz","Caz","jazz","music"],
 ["classical","Klasik","classical","disc"],["pop","Pop","pop","radio"],["hiphop","Hip-Hop","hiphop","disc"],["blues","Blues","blues","music"],["news","Haber","news","radio"]
 ].map(g=>({id:g[0],name:g[1],tag:g[2],icon:g[3],q:g[4]}));
+const FEATURE_ART={
+  station:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#07130e"/><circle cx="100" cy="100" r="64" fill="none" stroke="#34d399" stroke-width="6"/><text x="100" y="114" font-size="48" font-family="sans-serif" fill="#ffffff" text-anchor="middle">NR</text></svg>')
+};
 const COUNTRIES=[["TR","Türkiye"],["DE","Almanya"],["GB","İngiltere"],["US","ABD"],["NL","Hollanda"],["FR","Fransa"],["SE","İsveç"],["IT","İtalya"],["ES","İspanya"],["AZ","Azerbaycan"],["RU","Rusya"],["JP","Japonya"],["GR","Yunanistan"],["MK","K. Makedonya"]].map(c=>({code:c[0],name:c[1]}));
 const MIRRORS=["de1","de2","fi1","at1","nl1"].map(s=>`https://${s}.api.radio-browser.info/json/stations/search`);
 const LIM=()=>settings.limit, CACHE_TTL=6*3600*1000;
@@ -337,8 +340,8 @@ const esc=s=>(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'
 const pick=s=>({stationuuid:s.stationuuid,name:s.name,url_resolved:s.url_resolved,url:s.url,tags:s.tags,bitrate:s.bitrate,codec:s.codec,countrycode:s.countrycode,favicon:s.favicon});
 
 function setupPwa(){
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#030a07"/><circle cx="256" cy="256" r="150" fill="none" stroke="#10b981" stroke-width="18"/><rect x="176" y="216" width="22" height="80" rx="11" fill="#34d399"/><rect x="218" y="166" width="22" height="180" rx="11" fill="#fff"/><rect x="260" y="196" width="22" height="120" rx="11" fill="#34d399"/><rect x="302" y="150" width="22" height="212" rx="11" fill="#fff"/></svg>`;
-  const url="data:image/svg+xml;base64,"+btoa(svg);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#030a07"/><circle cx="256" cy="256" r="150" fill="none" stroke="#10b981" stroke-width="18"/><rect x="176" y="216" width="22" height="80" rx="11" fill="#34d399"/><rect x="218" y="166" width="22" height="180" rx="11" fill="#fff"/><rect x="260" y="196" width="22" height="120" rx="11" fill="#34d399"/><rect x="302" y="150" width="22" height="212" rx="11" fill="#fff"/></svg>';
+  const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   $("apple-icon").href=url;
   $("pwa-manifest").href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify({name:"Kişisel Radyo",short_name:"Radyo",start_url:".",display:"standalone",background_color:"#000000",theme_color:"#000000",icons:[{src:url,sizes:"512x512",type:"image/svg+xml"}]}));
 }
@@ -442,31 +445,27 @@ function getFeaturedPool(){
     seen.add(item.key);
     pool.push(item);
   };
-  if(stations.length){
-    stations.slice(0,10).forEach(st=>{
-      push({
-        key:"st:"+st.stationuuid,
-        title:st.name,
-        img:st.favicon&&st.favicon.startsWith("https://")?st.favicon:"",
-        letter:(st.name||"R").trim().charAt(0).toUpperCase()||"R",
-        st
-      });
-    });
+  const stationItems=stations.slice(0,10);
+  if(stationItems.length){
+    const st=stationItems[0];
+    push({key:"st:"+st.stationuuid,title:"Nightride FM",img:FEATURE_ART.station,letter:"N",st});
   }
-  const topGenres=["synthwave","cyberpunk","darkwave","80s","90s","turkish","lofi","chill","rock","electronic"];
+  const topGenres=["cyberpunk","darkwave","80s","90s","synthwave","turkish","lofi","chill","rock","electronic"];
   topGenres.forEach(gid=>{
     const g=GENRES.find(x=>x.id===gid);
     if(g)push({
       key:"g:"+g.id,
       title:g.name,
-      img:"",
+      img:FEATURE_ART[g.id]||"",
       letter:g.name.trim().charAt(0).toUpperCase()||"R",
       genre:g
     });
   });
+  stationItems.slice(1).forEach(st=>{
+    push({key:"st:"+st.stationuuid,title:st.name,img:st.favicon&&st.favicon.startsWith("https://")?st.favicon:"",letter:(st.name||"R").trim().charAt(0).toUpperCase()||"R",st});
+  });
   return pool;
 }
-
 function renderFeatured(){
   const grid=$("featuredGrid"),dots=$("featuredDots");
   const pool=getFeaturedPool();
@@ -478,8 +477,9 @@ function renderFeatured(){
   grid.innerHTML=slice.map((it,idx)=>{
     const isAct=(it.st&&cur&&cur.stationuuid===it.st.stationuuid)||(it.genre&&activeId===it.genre.id&&!cur);
     const imgTag=it.img?`<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">`:"";
+    const letterTag=it.img?"":`<span>${esc(it.letter)}</span>`;
     return `<button class="fcard${isAct?" active":""}" data-fidx="${featPage*pageSize+idx}">
-      <div class="fcard-bg">${imgTag}<span>${esc(it.letter)}</span></div>
+      <div class="fcard-bg">${imgTag}${letterTag}</div>
       <div class="fcard-ov">
         <span class="fplay"></span>
         <span class="ftitle">${esc(it.title)}</span>

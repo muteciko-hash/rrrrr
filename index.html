@@ -27,12 +27,12 @@ button{color:inherit}
   position:fixed;top:0;left:0;right:0;bottom:0;height:var(--vh,100dvh);
   display:flex;flex-direction:column;
   padding-top:max(var(--top),20px);
-  background:radial-gradient(ellipse at 85% 12%,rgba(var(--rgb),.10),transparent 50%),radial-gradient(ellipse at 10% 95%,rgba(var(--rgb),.08),transparent 50%),#000;
+  background:#000;
 }
 
-.split{flex:1;display:flex;min-height:0;margin:0;border:0;border-top:1px solid var(--hl);border-radius:0;overflow:hidden;position:relative;background:none;box-shadow:none;outline:0}
-.side{width:40%;min-width:146px;max-width:185px;display:flex;flex-direction:column;background:none;padding-bottom:0;z-index:2}
-.panel{flex:1;display:flex;flex-direction:column;min-width:0;background:none;border-left:1px solid rgba(255,255,255,.07);padding-bottom:0}
+.split{flex:1;display:flex;min-height:0;margin:0;border:0;border-top:1px solid var(--hl);border-radius:0;overflow:hidden;position:relative;background:#000;box-shadow:none;outline:0}
+.side{width:40%;min-width:146px;max-width:185px;display:flex;flex-direction:column;background:#000;padding-bottom:0;z-index:2}
+.panel{flex:1;display:flex;flex-direction:column;min-width:0;background:#000;border-left:1px solid rgba(255,255,255,.07);padding-bottom:0}
 
 .nav{display:grid;grid-template-columns:1fr 1fr;height:52px;padding:0 16px;align-items:center;gap:0;border-bottom:1px solid var(--hl)}
 .nb{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;height:auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;font-size:.95rem;font-weight:500;color:var(--tx);cursor:pointer}
@@ -60,17 +60,27 @@ button{color:inherit}
 .gear:active{color:var(--bright);text-shadow:var(--tglow)}
 
 .sscroll{flex:1;overflow-y:auto;padding:0 14px max(var(--bot),16px);display:flex;flex-direction:column;gap:0;scrollbar-width:none}
-.card{display:flex;align-items:center;gap:8px;padding:12px 2px;background:none;border:0;border-bottom:1px solid var(--hl);border-radius:0;box-shadow:none;cursor:pointer;transition:transform .15s}
+.card{display:flex;align-items:center;gap:11px;padding:11px 2px;background:none;border:0;border-bottom:1px solid var(--hl);border-radius:0;box-shadow:none;cursor:pointer;transition:transform .15s}
 .card:active{transform:scale(.985)}
 .card:active .nm{color:var(--bright)}
-.card.pl{background:none;border:0;border-bottom:1px solid transparent;box-shadow:none;padding:12px 2px}
-.av,.pbtn,.fav svg{display:none}
+.card.pl{background:none;border:0;border-bottom:1px solid var(--hl);box-shadow:none;padding:11px 2px}
+.pbtn,.fav svg{display:none}
+
+.av{
+  position:relative;width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--rgb),.14);border:1px solid rgba(var(--rgb),.25);
+  color:var(--bright);font-weight:600;font-size:.9rem;
+}
+.av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;background:#0a0c0b}
+.card.pl .av{border-color:var(--bright);box-shadow:0 0 12px rgba(var(--rgb),.45)}
+
 .main{flex:1;min-width:0}
 .nm{font-size:.95rem;font-weight:500;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
 .card.pl .nm{color:var(--bright);font-weight:600;text-shadow:var(--tglow)}
-.meta{display:flex;justify-content:space-between;gap:6px;font-size:.7rem;color:var(--muted)}
+.meta{display:flex;justify-content:space-between;gap:6px;font-size:.72rem;color:var(--muted)}
 .meta span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta span:last-child{flex-shrink:0;color:rgba(255,255,255,.7)}
+.meta span:last-child{flex-shrink:0;color:rgba(255,255,255,.72)}
 .act{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .eq{display:flex;align-items:flex-end;gap:2px;height:16px}
 .eq i{display:block;width:2.5px;background:var(--bright);border-radius:2px;animation:b .9s infinite ease-in-out}
@@ -366,8 +376,11 @@ function render(){
     const on=cur&&cur.stationuuid===st.stationuuid;
     const tag=(st.tags||st.countrycode||"Canlı").split(",")[0].trim();
     const kb=st.bitrate?st.bitrate+" kbps":(st.codec||"AAC");
+    const init=esc((st.name||"R").trim().charAt(0).toUpperCase()||"R");
+    const img=st.favicon&&st.favicon.startsWith("https://")?`<img src="${esc(st.favicon)}" alt="" loading="lazy" onerror="this.remove()">`:"";
     const l=isFav(st.stationuuid);
     return `<div class="card${on?" pl":""}" data-i="${i}">
+    <div class="av">${img}<span>${init}</span></div>
     <div class="main"><div class="nm">${esc(st.name)}</div><div class="meta"><span>${esc(tag)}</span><span>${kb}</span></div></div>
     <div class="act">${on?`<div class="eq${playing?"":" ps"}"><i></i><i></i><i></i><i></i></div><button class="pbtn" data-a="pp"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">${playing?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<polygon points="6 4 20 12 6 20"/>'}</svg></button>`
     :`<button class="fav${l?" l":""}" data-a="fav"><svg width="17" height="17" viewBox="0 0 24 24" fill="${l?"currentColor":"none"}" stroke="currentColor" stroke-width="2">${heart}</svg></button>`}</div></div>`;

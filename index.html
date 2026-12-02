@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Radyo">
 <meta name="theme-color" content="#000000">
 <title>Kişisel Radyo</title>
@@ -265,7 +265,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 .split::before{border-radius:0}
 .side,.panel{padding-bottom:var(--bot)}
 
-@property --ang{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes lap{to{--ang:360deg}}
 .app{position:fixed;inset:0;height:auto;padding-top:0}
 .nav,.strip{height:calc(52px + max(var(--top),20px));padding-top:max(var(--top),20px)}
@@ -285,61 +285,28 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 }
 @media (prefers-reduced-motion:reduce){.split{animation:none}}
 
-.app{background:radial-gradient(ellipse at 50% 0%,rgba(var(--rgb),.22),transparent 58%),radial-gradient(ellipse at 0% 100%,rgba(var(--rgb),.08),transparent 50%),#050308}
-.split{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;animation:none;border-top:1px solid rgba(255,255,255,.1);border-radius:0}
-.split::before,.split::after{display:none}
-.hd{flex-shrink:0;display:flex;align-items:center;gap:14px;height:40px;padding:0 14px}
-.hd .nb,.hd .gear{font-size:.92rem;color:#cfd2da;font-weight:500}
-.hd .nb.on{color:var(--bright)}
-.gpill{display:flex;align-items:center;gap:7px;max-width:42%;padding:6px 11px;border-radius:14px;border:1px solid rgba(var(--rgb),.75);background:rgba(var(--rgb),.2);box-shadow:0 0 12px rgba(var(--rgb),.45),inset 0 0 8px rgba(var(--rgb),.15)}
-.gpill svg{flex-shrink:0;fill:var(--bright)}
-.gpill #ptitle{flex:0 1 auto;min-width:0;color:#dcc8ff;font-weight:500;font-size:.9rem}
-.hd .sp{flex:1}
-#pcount{color:var(--muted);font-size:.92rem}
-.car{flex-shrink:0}
-.cs2{display:flex;gap:7px;overflow-x:auto;padding:8px 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.cs2::-webkit-scrollbar{display:none}
-.gc{position:relative;flex:0 0 64px;height:83px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:#000;cursor:pointer}
-.gc.cur{border-color:rgba(var(--rgb),.9);box-shadow:0 0 10px rgba(var(--rgb),.5)}
-.gc.sel{flex-basis:80px;border:2px solid #e8d9ff;box-shadow:0 0 16px rgba(var(--rgb),.85),0 0 4px rgba(255,255,255,.4)}
-.gi{position:absolute;inset:0}
-.gi svg{width:100%;height:100%;display:block}
-.gs{position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72))}
-.pi{position:absolute;left:50%;top:62%;width:26px;height:26px;transform:translate(-50%,-50%)}
-.gl{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:.72rem;font-weight:500;color:#fff;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dots{display:flex;justify-content:center;gap:9px;padding:6px 0 10px}
-.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22)}
-.dots i.on{background:var(--bright);box-shadow:0 0 8px rgba(var(--rgb),.7)}
-.mi{min-height:37px;padding:0 14px;font-size:1rem}
-.mi span{padding:3px 8px;margin-left:-8px;border-radius:9px}
-.mi.on{color:#dcc8ff;text-shadow:0 0 6px rgba(var(--rgb),.5)}
-.mi.on span{background:rgba(var(--rgb),.3)}
-.mi.on::before{top:7px;bottom:7px;width:5px;border-radius:0 4px 4px 0;box-shadow:0 0 10px rgba(var(--rgb),.7)}
-.card{padding:9px 2px}
-.card.pl .nm{display:inline-block;max-width:100%;background:rgba(var(--rgb),.3);padding:2px 7px;margin-left:-7px;border-radius:8px;color:#e3d0ff;text-shadow:none}
-.eq{height:20px}
-.eq i{width:4px;background:var(--bright)}
-.eq i:nth-child(4){display:none}
-.fav::after{color:#ef3f55;font-weight:300;font-size:1.7rem}
-.fav.l::after{color:#ef3f55}
+
+.app{height:auto;padding-top:var(--top)}
+.fp,.ov{bottom:0;height:auto}
+.side,.panel{padding-bottom:0}
+.split{animation:none}
+.split::before{animation:lap 7s linear infinite}
+.split::after{animation:lap 7s linear infinite;z-index:-1}
 </style>
 </head>
 <body>
 <div class="app">
-    <header class="hd">
-  <button class="nb" id="bC"><span id="cLbl">Ülkeler</span></button>
-  <button class="nb" id="bL"><span>Listeler</span></button>
-  <div class="gpill"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="7" width="3" height="8" rx="1.2"/><rect x="6.5" y="2" width="3" height="13" rx="1.2"/><rect x="12" y="5" width="3" height="10" rx="1.2"/></svg><span id="ptitle">Synthwave</span></div>
-  <span class="sp"></span><span id="pcount"></span>
-  <button class="gear" id="openSet" aria-label="Ayarlar">Ayarlar</button>
-</header>
-<section class="car"><div class="cs2" id="car"></div><div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div></section>
-  <main class="split">
+    <main class="split">
     <aside class="side">
+      <div class="nav">
+        <button class="nb" id="bC"><span id="cLbl">Ülkeler</span></button>
+        <button class="nb" id="bL"><span>Listeler</span></button>
+      </div>
       <button class="back" id="bBack">← Türlere Dön</button>
       <div class="lscroll" id="left"></div>
     </aside>
     <section class="panel">
+      <div class="strip"><span id="ptitle">Synthwave</span><span id="pcount">Yükleniyor...</span><button class="gear" id="openSet" aria-label="Ayarlar">Ayarlar</button></div>
       <div class="sscroll" id="list"></div>
     </section>
   </main>
@@ -419,7 +386,7 @@ const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
 let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false},J(K.S,{}));
-if(!localStorage.getItem("rpwa_design2")){settings.theme="violet";localStorage.setItem("rpwa_design2","1")}
+if(!localStorage.getItem("rpwa_design3")){settings.theme="ice";localStorage.setItem("rpwa_design3","1")}
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
 let mode="genres", country=null, activeId=order[0], stations=[], cur=null, playing=false, loading=false;
@@ -534,52 +501,9 @@ function showList(id){
   render();
 }
 
-const GENRE_IMG={}; /* istersen: {synthwave:"https://.../resim.jpg"} */
-const PAL={synthwave:["sun","#1b0535","#5b1a8f","#ff2d95","#ffb347"],darkwave:["person","#0d0720","#3a1470","#a855f7","#ff3df0"],cyberpunk:["road","#0a0620","#2a0f5a","#22e3ff","#ff2bd6"],"80s":["mount","#2a0b4d","#ff5e8a","#ffd23f","#ff4d6d"],"90s":["city","#15171c","#3a3f4a","#e5e7eb","#9ca3af"],turkish:["star","#3b0a0a","#b91c1c","#ffffff","#ffffff"],turku:["mount","#3a1d0a","#c2410c","#fbbf24","#f97316"],trt:["star","#06172e","#0b4a8f","#ffffff","#e30a17"],arabesk:["moon","#1a0508","#5b0f1e","#fcd34d","#e11d48"],country:["mount","#3b1d07","#f59e0b","#fde68a","#fb923c"],lofi:["wave","#17122e","#5b3a8f","#f9a8d4","#a78bfa"],chill:["wave","#062a3a","#0e7490","#67e8f9","#a5f3fc"],rock:["bolt","#1a0505","#7f1d1d","#fbbf24","#ef4444"],metal:["bolt","#0b0b0e","#2a2d35","#e5e7eb","#9ca3af"],electronic:["bars","#031a2a","#0a4a7a","#22d3ee","#a855f7"],jazz:["vinyl","#1a1208","#6b4a14","#fbbf24","#b45309"],classical:["moon","#111827","#374151","#fde68a","#f5f5f4"],pop:["bars","#2a0a24","#be185d","#f9a8d4","#fb7185"],hiphop:["city","#1c1204","#92400e","#fbbf24","#f97316"],blues:["moon","#06142e","#1e40af","#93c5fd","#60a5fa"],news:["wave","#111827","#1f2937","#f87171","#ffffff"]};
-const SC={
-sun:(u,c,d,a)=>`<circle cx="50" cy="56" r="27" fill="url(#${u}s)"/>`+[64,70,76,82].map((y,i)=>`<rect x="20" y="${y}" width="60" height="${1+i*.8}" fill="${a}"/>`).join("")+`<path d="M0 128V92h7V78h6v14h6V70h8v22h6V84h8v10h7V76h7v18h8V82h7v12h10H100V128z" fill="#06020e"/>`,
-mount:(u)=>`<circle cx="50" cy="58" r="22" fill="url(#${u}s)"/><path d="M0 128V94l22-24 16 18 20-28 42 34v34z" fill="#140a2e" opacity=".92"/><path d="M0 128v-22l28-16 24 14 48-18v42z" fill="#07030f"/>`,
-city:(u,c)=>`<circle cx="70" cy="34" r="9" fill="${c}" opacity=".85"/><path d="M0 128V70h10v-14h8v24h6V60h9v68zM46 128V38l5-22 5 22v90zM62 128V66h8V50h8v26h6V58h12v70z" fill="#0b0c10"/>`,
-road:(u,c,d)=>`<circle cx="22" cy="30" r="3.2" fill="${c}"/><circle cx="80" cy="24" r="2.4" fill="${d}"/><circle cx="66" cy="44" r="2" fill="${c}"/><path d="M0 128L45 62h10l45 66z" fill="#07041a"/><path d="M45 62L0 128M55 62l45 66" stroke="${d}" stroke-width="1.4"/><path d="M50 64v6M50 76v10M50 94v16" stroke="${c}" stroke-width="2.2"/><path d="M0 62h100" stroke="${d}" opacity=".5"/>`,
-person:(u,c,d)=>`<circle cx="50" cy="56" r="34" fill="${d}" opacity=".3"/><path d="M8 128c0-28 16-36 42-36s42 8 42 36z" fill="#0a0614"/><circle cx="50" cy="66" r="17" fill="#0a0614"/><path d="M31 66a19 19 0 0 1 38 0" fill="none" stroke="${c}" stroke-width="3"/><rect x="26" y="62" width="8" height="15" rx="4" fill="${c}"/><rect x="66" y="62" width="8" height="15" rx="4" fill="${c}"/>`,
-moon:(u,c)=>`<path d="M62 24a18 18 0 1 0 0 36a14 14 0 1 1 0-36z" fill="${c}"/><circle cx="24" cy="30" r="1.2" fill="#fff"/><circle cx="36" cy="18" r="1" fill="#fff"/><circle cx="82" cy="52" r="1.2" fill="#fff"/><circle cx="14" cy="56" r="1" fill="#fff"/><path d="M0 128V96q30-18 58-4t42-6v42z" fill="#05030a"/>`,
-wave:(u,c,d)=>`<circle cx="50" cy="46" r="16" fill="url(#${u}s)"/>`+[70,84,98].map((y,i)=>`<path d="M0 ${y}q12.5-12 25 0t25 0 25 0 25 0" fill="none" stroke="${i%2?d:c}" stroke-width="2" opacity="${1-i*.2}"/>`).join(""),
-bolt:(u,c,d)=>`<circle cx="50" cy="60" r="30" fill="${d}" opacity=".25"/><path d="M58 16L28 68h20l-6 44 34-58H56z" fill="url(#${u}s)"/>`,
-bars:(u)=>[10,22,16,34,26,40,20,30,14].map((h,i)=>`<rect x="${8+i*10}" y="${100-h*1.6}" width="6" height="${h*1.6+28}" rx="2" fill="url(#${u}s)"/>`).join(""),
-vinyl:(u)=>`<circle cx="50" cy="62" r="34" fill="#0a0a0f"/>`+[28,22,16].map(r=>`<circle cx="50" cy="62" r="${r}" fill="none" stroke="#2a2a35"/>`).join("")+`<circle cx="50" cy="62" r="10" fill="url(#${u}s)"/>`,
-star:(u,c,d)=>`<circle cx="50" cy="60" r="34" fill="${d}" opacity=".25"/><path d="M50 36a24 24 0 1 0 0 48a19 19 0 1 1 0-48z" fill="${c}"/><path d="M72 52l2.6 5.6 6.1.7-4.5 4.1 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.1 6.1-.7z" fill="${c}"/>`};
-function art(id){
-  if(GENRE_IMG[id])return `<img src="${GENRE_IMG[id]}" style="width:100%;height:100%;object-fit:cover">`;
-  const p=PAL[id]||PAL.synthwave,u="g"+id.replace(/\W/g,"");
-  return `<svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[3]}"/><stop offset="1" stop-color="${p[4]}"/></linearGradient></defs><rect width="100" height="128" fill="url(#${u})"/>${SC[p[0]](u,p[3],p[4],p[1])}</svg>`;
-}
-let npArt="synthwave";
-const PLAYI='<circle cx="13" cy="13" r="11.5" fill="rgba(0,0,0,.35)" stroke="#fff" stroke-width="1.6"/><path d="M10.5 8.5v9l7-4.5z" fill="#fff"/>';
-const PAUSEI='<circle cx="13" cy="13" r="11.5" fill="rgba(0,0,0,.35)" stroke="#fff" stroke-width="1.6"/><rect x="9.5" y="8.5" width="2.6" height="9" fill="#fff"/><rect x="13.9" y="8.5" width="2.6" height="9" fill="#fff"/>';
-function buildCar(){
-  const card=(attr,id,label)=>`<div class="gc${attr==='data-k="np"'?" sel":""}" ${attr}><div class="gi">${art(id)}</div><div class="gs"></div><svg class="pi" viewBox="0 0 26 26">${PLAYI}</svg><span class="gl">${esc(label)}</span></div>`;
-  $("car").innerHTML=card('data-k="np"',npArt,"Kanal seç")+ordered().map(g=>card(`data-g="${g.id}"`,g.id,g.name)).join("");
-  updateCar();
-}
-function updateCar(){
-  const np=document.querySelector('.gc[data-k="np"]');if(!np)return;
-  np.querySelector(".gl").textContent=cur?cur.name:"Kanal seç";
-  np.querySelector(".pi").innerHTML=(playing||loading)?PAUSEI:PLAYI;
-  if(np.dataset.art!==npArt){np.dataset.art=npArt;np.querySelector(".gi").innerHTML=art(npArt)}
-  document.querySelectorAll(".gc[data-g]").forEach(c=>c.classList.toggle("cur",c.dataset.g===activeId));
-}
-$("car").onclick=e=>{
-  const c=e.target.closest(".gc");if(!c)return;
-  if(c.dataset.k==="np"){togglePP();return}
-  const g=GENRES.find(x=>x.id===c.dataset.g);if(g){mode="genres";showGenre(g)}
-};
-$("car").addEventListener("scroll",()=>{
-  const e=$("car"),m=e.scrollWidth-e.clientWidth,i=m>0?Math.min(3,Math.round(e.scrollLeft/m*3)):0;
-  document.querySelectorAll("#dots i").forEach((d,j)=>d.classList.toggle("on",j===i));
-},{passive:true});
 /* ---------- çizim ---------- */
 function renderLeft(){
-  updateCar();const el=$("left");el.innerHTML="";
+  const el=$("left");el.innerHTML="";
   $("cLbl").textContent=country?country.name:"Ülkeler";
   $("bC").classList.toggle("on",mode==="countries"||!!country);
   $("bL").classList.toggle("on",mode==="lists");
@@ -597,7 +521,7 @@ function renderLeft(){
 const isFav=id=>favs.some(f=>f.stationuuid===id);
 function render(){
   const el=$("list");
-  $("pcount").textContent=stations.length;updateCar();el.className="sscroll";
+  $("pcount").textContent=stations.length;el.className="sscroll";
   if(!stations.length){el.innerHTML=(ctx.raw>0&&mode!=="lists"?'<div class="empty">'+ctx.raw+' kanal bulundu ama HTTPS filtresi veya kara liste yüzünden gizlendi.<br>Ayarlardan "Sadece HTTPS" kapat ya da kara listeyi sıfırla.</div>':'<div class="empty">Bu kategoride uygun kanal bulunamadı.</div>');return}
   el.innerHTML=stations.map((st,i)=>{
     const on=cur&&cur.stationuuid===st.stationuuid;
@@ -631,7 +555,7 @@ function toggleFav(st){
 /* ---------- oynatma ---------- */
 function play(st){
   if(!st)return;
-  cur=st;secs=0;loading=true;playing=false;if(GENRES.some(g=>g.id===activeId))npArt=activeId;
+  cur=st;secs=0;loading=true;playing=false;
   recent=[st,...recent.filter(x=>x.stationuuid!==st.stationuuid)].slice(0,30);W(K.R,recent);
   audio.src=st.url_resolved||st.url;
   render();syncFP();
@@ -752,7 +676,7 @@ function drawReorder(){
     r.innerHTML=`<span>${i+1}. ${g.name}</span><div class="rb"><button class="tb" data-d="-1" ${i===0?"disabled":""}>▲</button><button class="tb" data-d="1" ${i===o.length-1?"disabled":""}>▼</button></div>`;
     r.querySelectorAll("button").forEach(b=>b.onclick=()=>{
       const arr=o.map(x=>x.id),j=i+Number(b.dataset.d);[arr[i],arr[j]]=[arr[j],arr[i]];
-      order=arr;W(K.O,order);drawReorder();buildCar();if(mode==="genres")renderLeft();
+      order=arr;W(K.O,order);drawReorder();if(mode==="genres")renderLeft();
     });
     box.appendChild(r);
   });
@@ -785,7 +709,7 @@ $("prune").onchange=e=>{settings.autoPrune=e.target.checked;W(K.S,settings)};
 $("https").onchange=e=>{settings.httpsOnly=e.target.checked;W(K.S,settings)};
 $("scan").onclick=scan;
 $("resetDead").onclick=()=>{localStorage.removeItem(K.D);deadN()};
-$("resetOrder").onclick=()=>{order=GENRES.map(g=>g.id);W(K.O,order);drawReorder();buildCar();if(mode==="genres")renderLeft()};
+$("resetOrder").onclick=()=>{order=GENRES.map(g=>g.id);W(K.O,order);drawReorder();if(mode==="genres")renderLeft()};
 $("fpClose").onclick=closeFP;$("fpPP").onclick=togglePP;
 $("fpPrev").onclick=()=>adj(-1);$("fpNext").onclick=()=>adj(1);
 $("fpFav").onclick=()=>toggleFav(cur);$("fpAdd").onclick=()=>openLists(cur);
@@ -802,15 +726,7 @@ function drawStyles(){
 const reload=()=>{if(mode!=="lists"&&ctx.params)loadList(ctx.params,$("ptitle").textContent)};
 $("lim").onchange=e=>{settings.limit=+e.target.value;W(K.S,settings);reload()};
 $("broken").onchange=e=>{settings.showBroken=e.target.checked;W(K.S,settings);reload()};
-function fit(){
-  const st=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-  if(!st)return;
-  const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);
-  const h=innerHeight>=innerWidth?a:b;
-  document.documentElement.style.setProperty("--vh",Math.max(h,innerHeight)+"px");
-}
-fit();addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,300));addEventListener("pageshow",fit);
-setupPwa();initBars();applyTheme(settings.theme);buildCar();showGenre(ordered()[0]);
+setupPwa();initBars();applyTheme(settings.theme);showGenre(ordered()[0]);
 </script>
 </body>
 </html>

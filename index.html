@@ -13,7 +13,7 @@
 <link id="pwa-manifest" rel="manifest" href="">
 <style>
 :root{
-  --accent:#10b981;--bright:#34d399;--rgb:16,185,129;--bgl:#030a07;--bgr:#07130e;
+  --accent:#a855f7;--bright:#c084fc;--rgb:168,85,247;--bgl:#08040c;--bgr:#100716;
   --text:#f3f6f4;--muted:#8a9b92;--tx:#e3e5e8;--box:#12151c;
   --top:env(safe-area-inset-top,20px);--bot:env(safe-area-inset-bottom,12px);
   --tglow:0 0 4px rgba(var(--rgb),1),0 0 10px rgba(var(--rgb),.95),0 0 20px rgba(var(--rgb),.85),0 0 38px rgba(var(--rgb),.6);
@@ -45,9 +45,9 @@ button{color:inherit}
 
 .pill{
   flex:1;min-width:0;height:36px;padding:0 12px;
-  border-radius:18px;background:rgba(var(--rgb),.09);
-  border:1px solid rgba(var(--rgb),.55);
-  box-shadow:0 0 14px rgba(var(--rgb),.22),inset 0 0 8px rgba(var(--rgb),.12);
+  border-radius:18px;background:rgba(var(--rgb),.14);
+  border:1px solid rgba(var(--rgb),.65);
+  box-shadow:0 0 16px rgba(var(--rgb),.28),inset 0 0 10px rgba(var(--rgb),.14);
   display:flex;align-items:center;gap:7px;color:#fff;font-size:.92rem;font-weight:600;
 }
 .pill-eq{display:flex;align-items:flex-end;gap:2px;height:13px;flex-shrink:0}
@@ -79,7 +79,7 @@ button{color:inherit}
 }
 .fcard.active{
   border-color:var(--bright);
-  box-shadow:0 0 14px rgba(var(--rgb),.5),inset 0 0 10px rgba(var(--rgb),.2);
+  box-shadow:0 0 14px rgba(var(--rgb),.55),inset 0 0 10px rgba(var(--rgb),.22);
 }
 .fcard-bg{
   position:absolute;inset:0;
@@ -134,7 +134,7 @@ button{color:inherit}
 .mi svg{display:none}
 .mi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi:active{color:var(--bright)}
-.mi.on{color:var(--bright);font-weight:600;text-shadow:var(--tglow)}
+.mi.on{color:var(--bright);font-weight:600;text-shadow:var(--tglow);background:linear-gradient(90deg,rgba(var(--rgb),.22),transparent 85%)}
 .mi.on::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;background:var(--bright);border-radius:2px;box-shadow:0 0 8px var(--bright),0 0 20px rgba(var(--rgb),.9),0 0 34px rgba(var(--rgb),.5)}
 
 .sscroll{flex:1;overflow-y:auto;padding:0 12px max(var(--bot),16px);display:flex;flex-direction:column;gap:0;scrollbar-width:none}
@@ -143,15 +143,6 @@ button{color:inherit}
 .card:active .nm{color:var(--bright)}
 .card.pl{background:none;border:0;border-bottom:1px solid var(--hl);padding:11px 2px}
 .pbtn,.fav svg{display:none}
-
-.av{
-  position:relative;width:36px;height:36px;border-radius:9px;flex-shrink:0;
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
-  background:rgba(var(--rgb),.14);border:1px solid rgba(var(--rgb),.25);
-  color:var(--bright);font-weight:600;font-size:.88rem;
-}
-.av img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;background:#0a0c0b}
-.card.pl .av{border-color:var(--bright);box-shadow:0 0 12px rgba(var(--rgb),.45)}
 
 .main{flex:1;min-width:0}
 .nm{font-size:.95rem;font-weight:500;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
@@ -233,7 +224,7 @@ input:checked+.sl::before{transform:translateX(18px)}
       <span class="pill-eq"><i></i><i></i><i></i></span>
       <span id="ptitle">Cyberpunk</span>
     </div>
-    <span id="pcount">Yükleniyor...</span>
+    <span id="pcount">14</span>
     <button class="gear" id="openSet" aria-label="Ayarlar">Ayarlar</button>
   </header>
 
@@ -302,11 +293,11 @@ input:checked+.sl::before{transform:translateX(18px)}
 <script>
 const $=id=>document.getElementById(id);
 const THEMES=[
+{id:"violet",name:"Mor",a:"#a855f7",b:"#c084fc",rgb:"168,85,247",l:"#08040c",r:"#100716"},
 {id:"emerald",name:"Zümrüt",a:"#10b981",b:"#34d399",rgb:"16,185,129",l:"#030a07",r:"#07130e"},
 {id:"cyan",name:"Cyan",a:"#06b6d4",b:"#22d3ee",rgb:"6,182,212",l:"#03090c",r:"#061116"},
 {id:"amber",name:"Kehribar",a:"#f59e0b",b:"#fbbf24",rgb:"245,158,11",l:"#0b0803",r:"#140e05"},
 {id:"crimson",name:"Kızıl",a:"#ef4444",b:"#f87171",rgb:"239,68,68",l:"#0c0404",r:"#150707"},
-{id:"violet",name:"Mor",a:"#a855f7",b:"#c084fc",rgb:"168,85,247",l:"#08040c",r:"#100716"},
 {id:"sunset",name:"Gün Batımı",a:"#ff4d8d",b:"#ff9e6d",rgb:"255,77,141",l:"#0c0408",r:"#16070e"},
 {id:"ocean",name:"Okyanus",a:"#3b82f6",b:"#60a5fa",rgb:"59,130,246",l:"#03060c",r:"#060d18"},
 {id:"gold",name:"Altın",a:"#d4af37",b:"#f0d060",rgb:"212,175,55",l:"#0b0903",r:"#151004"},
@@ -319,8 +310,13 @@ const GENRES=[
 ["rock","Rock","rock","zap"],["metal","Metal","metal","zap"],["electronic","Elektronik","electronic","cpu"],["jazz","Caz","jazz","music"],
 ["classical","Klasik","classical","disc"],["pop","Pop","pop","radio"],["hiphop","Hip-Hop","hiphop","disc"],["blues","Blues","blues","music"],["news","Haber","news","radio"]
 ].map(g=>({id:g[0],name:g[1],tag:g[2],icon:g[3],q:g[4]}));
+const svgArt=inner=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">${inner}</svg>`);
 const FEATURE_ART={
-  station:"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#07130e"/><circle cx="100" cy="100" r="64" fill="none" stroke="#34d399" stroke-width="6"/><text x="100" y="114" font-size="48" font-family="sans-serif" fill="#ffffff" text-anchor="middle">NR</text></svg>')
+  station:svgArt('<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e1065"/><stop offset="55%" stop-color="#9333ea"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="160" height="160" fill="url(#g)"/><circle cx="80" cy="72" r="34" fill="#f472b6" opacity=".85"/><path d="M0 105h160v55H0z" fill="#120624"/><path d="M0 112h160M0 122h160M0 135h160" stroke="#c084fc" stroke-width="1.5" opacity=".6"/><path d="M12 108V76h14v32M34 108V62h16v46M110 108V68h15v40M132 108V82h16v26" fill="#090314"/>'),
+  cyberpunk:svgArt('<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d1a"/><stop offset="60%" stop-color="#3b0764"/><stop offset="100%" stop-color="#831843"/></linearGradient></defs><rect width="160" height="160" fill="url(#c)"/><path d="M0 118L62 84h36l62 34v42H0z" fill="#140826"/><path d="M78 84v76" stroke="#e879f9" stroke-width="2" opacity=".75"/><path d="M46 116l12-14h44l12 14v12H46z" fill="#be123c"/><circle cx="55" cy="113" r="4" fill="#fda4af"/><circle cx="105" cy="113" r="4" fill="#fda4af"/>'),
+  darkwave:svgArt('<defs><radialGradient id="d" cx="50%" cy="38%" r="55%"><stop offset="0%" stop-color="#7e22ce"/><stop offset="65%" stop-color="#1e0b36"/><stop offset="100%" stop-color="#050208"/></radialGradient></defs><rect width="160" height="160" fill="url(#d)"/><circle cx="80" cy="64" r="24" fill="#09040f"/><path d="M44 148c4-28 18-46 36-46s32 18 36 46z" fill="#09040f"/><circle cx="56" cy="64" r="7" fill="none" stroke="#c084fc" stroke-width="2.5"/><circle cx="104" cy="64" r="7" fill="none" stroke="#c084fc" stroke-width="2.5"/>'),
+  "80s":svgArt('<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#9d174d"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><rect width="160" height="160" fill="url(#s)"/><circle cx="80" cy="68" r="32" fill="#fde047"/><path d="M45 64h70M46 72h68M49 80h62M54 88h52" stroke="#9d174d" stroke-width="3"/><path d="M0 105L45 78l38 24 42-28 35 30v55H0z" fill="#2e1065"/>'),
+  "90s":svgArt('<defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#09090b"/></linearGradient></defs><rect width="160" height="160" fill="url(#n)"/><rect x="14" y="72" width="18" height="88" fill="#18181b"/><rect x="38" y="54" width="22" height="106" fill="#111827"/><rect x="72" y="24" width="14" height="136" fill="#09090b"/><rect x="66" y="42" width="26" height="8" fill="#09090b"/><rect x="76" y="10" width="6" height="16" fill="#a855f7"/><rect x="96" y="64" width="20" height="96" fill="#18181b"/><rect x="122" y="84" width="24" height="76" fill="#111827"/>')
 };
 const COUNTRIES=[["TR","Türkiye"],["DE","Almanya"],["GB","İngiltere"],["US","ABD"],["NL","Hollanda"],["FR","Fransa"],["SE","İsveç"],["IT","İtalya"],["ES","İspanya"],["AZ","Azerbaycan"],["RU","Rusya"],["JP","Japonya"],["GR","Yunanistan"],["MK","K. Makedonya"]].map(c=>({code:c[0],name:c[1]}));
 const MIRRORS=["de1","de2","fi1","at1","nl1"].map(s=>`https://${s}.api.radio-browser.info/json/stations/search`);
@@ -329,7 +325,7 @@ const K={S:"rpwa_settings_v1",O:"rpwa_genre_order_v1",D:"rpwa_dead_v1",F:"rpwa_f
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false},J(K.S,{}));
+let settings=Object.assign({theme:"violet",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false},J(K.S,{}));
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
 let mode="genres", country=null, activeId="cyberpunk", stations=[], cur=null, playing=false, loading=false;
@@ -340,7 +336,7 @@ const esc=s=>(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'
 const pick=s=>({stationuuid:s.stationuuid,name:s.name,url_resolved:s.url_resolved,url:s.url,tags:s.tags,bitrate:s.bitrate,codec:s.codec,countrycode:s.countrycode,favicon:s.favicon});
 
 function setupPwa(){
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#030a07"/><circle cx="256" cy="256" r="150" fill="none" stroke="#10b981" stroke-width="18"/><rect x="176" y="216" width="22" height="80" rx="11" fill="#34d399"/><rect x="218" y="166" width="22" height="180" rx="11" fill="#fff"/><rect x="260" y="196" width="22" height="120" rx="11" fill="#34d399"/><rect x="302" y="150" width="22" height="212" rx="11" fill="#fff"/></svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#08040c"/><circle cx="256" cy="256" r="150" fill="none" stroke="#a855f7" stroke-width="18"/><rect x="176" y="216" width="22" height="80" rx="11" fill="#c084fc"/><rect x="218" y="166" width="22" height="180" rx="11" fill="#fff"/><rect x="260" y="196" width="22" height="120" rx="11" fill="#c084fc"/><rect x="302" y="150" width="22" height="212" rx="11" fill="#fff"/></svg>';
   const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
   $("apple-icon").href=url;
   $("pwa-manifest").href="data:application/manifest+json;charset=utf-8,"+encodeURIComponent(JSON.stringify({name:"Kişisel Radyo",short_name:"Radyo",start_url:".",display:"standalone",background_color:"#000000",theme_color:"#000000",icons:[{src:url,sizes:"512x512",type:"image/svg+xml"}]}));
@@ -475,7 +471,7 @@ function renderFeatured(){
   const slice=pool.slice(featPage*pageSize,featPage*pageSize+pageSize);
 
   grid.innerHTML=slice.map((it,idx)=>{
-    const isAct=(it.st&&cur&&cur.stationuuid===it.st.stationuuid)||(it.genre&&activeId===it.genre.id&&!cur);
+    const isAct=(it.st&&cur&&cur.stationuuid===it.st.stationuuid)||(it.genre&&activeId===it.genre.id&&!cur)||(featPage===0&&idx===0&&!cur);
     const imgTag=it.img?`<img src="${esc(it.img)}" alt="" loading="lazy" onerror="this.remove()">`:"";
     const letterTag=it.img?"":`<span>${esc(it.letter)}</span>`;
     return `<button class="fcard${isAct?" active":""}" data-fidx="${featPage*pageSize+idx}">
@@ -529,16 +525,14 @@ function render(){
   $("pcount").textContent=stations.length;el.className="sscroll";
   if(!stations.length){el.innerHTML=(ctx.raw>0&&mode!=="lists"?'<div class="empty">'+ctx.raw+' kanal bulundu ama HTTPS filtresi veya kara liste yüzünden gizlendi.<br>Ayarlardan "Sadece HTTPS" kapat ya da kara listeyi sıfırla.</div>':'<div class="empty">Bu kategoride uygun kanal bulunamadı.</div>');renderFeatured();return}
   el.innerHTML=stations.map((st,i)=>{
-    const on=cur&&cur.stationuuid===st.stationuuid;
+    const on=(cur&&cur.stationuuid===st.stationuuid)||(!cur&&i===0);
+    const eqActive=cur&&cur.stationuuid===st.stationuuid?playing:true;
     const tag=(st.tags||st.countrycode||"Canlı").split(",")[0].trim();
     const kb=st.bitrate?st.bitrate+" kbps":(st.codec||"AAC");
-    const init=esc((st.name||"R").trim().charAt(0).toUpperCase()||"R");
-    const img=st.favicon&&st.favicon.startsWith("https://")?`<img src="${esc(st.favicon)}" alt="" loading="lazy" onerror="this.remove()">`:"";
     const l=isFav(st.stationuuid);
     return `<div class="card${on?" pl":""}" data-i="${i}">
-    <div class="av">${img}<span>${init}</span></div>
     <div class="main"><div class="nm">${esc(st.name)}</div><div class="meta"><span>${esc(tag)}</span><span>${kb}</span></div></div>
-    <div class="act">${on?`<div class="eq${playing?"":" ps"}"><i></i><i></i><i></i><i></i></div>`
+    <div class="act">${on?`<div class="eq${eqActive?"":" ps"}"><i></i><i></i><i></i><i></i></div>`
     :`<button class="fav${l?" l":""}" data-a="fav" aria-label="Favori"></button>`}</div></div>`;
   }).join("")+(ctx.more&&mode==="genres"?'<div class="more" data-a="more">Daha fazla yükle</div>':"");
   renderFeatured();

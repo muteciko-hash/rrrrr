@@ -225,6 +225,24 @@ html,body,.app,.side,.panel,.fp,.sheet{background:#000}
 select,input.ci{background:none;border:0;border-bottom:1px solid rgba(var(--rgb),.5);border-radius:0;color:#fff}
 .ri{background:none;border-bottom:1px solid var(--hl);border-radius:0;padding:10px 0;margin:0}
 .tb{background:none;border:0;color:var(--bright)}
+
+:root{--tglow:0 0 4px rgba(var(--rgb),1),0 0 10px rgba(var(--rgb),.95),0 0 20px rgba(var(--rgb),.85),0 0 38px rgba(var(--rgb),.6)}
+.nav{height:52px;padding:0 16px;align-items:center}
+.strip{height:52px;padding:0 14px 0 16px;align-items:center;gap:10px}
+.nb{height:auto;padding:0;font-size:.95rem;font-weight:500;color:var(--tx)}
+#ptitle,#pcount,.gear{font-size:.95rem;font-weight:500;color:var(--tx);text-shadow:none;line-height:1.2}
+#pcount{color:var(--muted)}
+.gear{padding:0}
+.gear:active{color:var(--bright);text-shadow:var(--tglow)}
+.back{min-height:46px;padding:0 16px;font-size:.95rem;font-weight:500;color:var(--tx)}
+.back:active{color:var(--bright);text-shadow:var(--tglow)}
+.mi.on::before{box-shadow:0 0 8px var(--bright),0 0 20px rgba(var(--rgb),.9),0 0 34px rgba(var(--rgb),.5)}
+.card.pl{border-bottom:1px solid transparent}
+.fav{padding:4px 2px 4px 12px}
+.fav::after{content:"+";font-size:1.5rem;font-weight:400;line-height:1;color:rgba(229,72,77,.6)}
+.fav.l::after{content:"\2212";color:rgba(255,90,95,.9)}
+#fpFav{color:rgba(229,72,77,.75);font-size:1.5rem;font-weight:400;text-shadow:none}
+#fpFav.l{color:#ff5a5f;text-shadow:none}
 </style>
 </head>
 <body>
@@ -261,7 +279,7 @@ select,input.ci{background:none;border:0;border-bottom:1px solid rgba(var(--rgb)
       <button class="cs" id="fpPrev">Önceki</button>
       <button class="cm" id="fpPP">Oynat</button>
       <button class="cs" id="fpNext">Sonraki</button>
-      <button class="cs" id="fpFav">Favori</button>
+      <button class="cs" id="fpFav">+</button>
     </div>
   </div>
 </div>
@@ -453,7 +471,7 @@ function renderLeft(){
 const isFav=id=>favs.some(f=>f.stationuuid===id);
 function render(){
   const el=$("list");
-  $("pcount").textContent=stations.length+" kanal";el.className="sscroll";
+  $("pcount").textContent=stations.length;el.className="sscroll";
   if(!stations.length){el.innerHTML=(ctx.raw>0&&mode!=="lists"?'<div class="empty">'+ctx.raw+' kanal bulundu ama HTTPS filtresi veya kara liste yüzünden gizlendi.<br>Ayarlardan "Sadece HTTPS" kapat ya da kara listeyi sıfırla.</div>':'<div class="empty">Bu kategoride uygun kanal bulunamadı.</div>');return}
   el.innerHTML=stations.map((st,i)=>{
     const on=cur&&cur.stationuuid===st.stationuuid;
@@ -552,7 +570,7 @@ function syncFP(){
   $("cod").textContent=(cur.codec||"STREAM").toUpperCase();
   $("fpPP").textContent=playing||loading?"Duraklat":"Oynat";
   const l=isFav(cur.stationuuid);
-  $("fpFav").classList.toggle("l",l);$("fpFav").textContent=l?"Favoride":"Favori";
+  $("fpFav").classList.toggle("l",l);$("fpFav").textContent=l?"\u2212":"+";
 }
 (function(){
   const fp=$("fp"),viz=$("viz");let sx=0,sy=0,dx=0,dy=0;

@@ -299,6 +299,152 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 .split::after{display:none}
 .split{box-shadow:inset 0 0 0 1px rgba(var(--rgb),.14)}
 .split::before{padding:1px;background:conic-gradient(from var(--ang),transparent 0deg 200deg,rgba(var(--rgb),.5) 300deg,var(--bright) 352deg,transparent 360deg)}
+
+/* ---------- Neon & Üst Bar Özelleştirmeleri ---------- */
+:root{--gp:.85;--nc1:#22d3ee;--nc2:#ec4899}
+[data-power="low"]{--gp:.42}
+[data-power="mid"]{--gp:.85}
+[data-power="high"]{--gp:1.3}
+
+/* Üst menü & ayırıcı çizgiler: çok hafif neon ışıltı */
+.split{box-shadow:inset 0 0 0 1px rgba(var(--rgb),calc(.10 * var(--gp)));border-top:0}
+.split::before,.split::after{display:none!important}
+.nav,.strip{
+  border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,rgba(34,211,238,calc(.22 * var(--gp))),rgba(236,72,153,calc(.18 * var(--gp))),rgba(255,255,255,.06)) 1;
+}
+.panel{
+  border-left:1px solid transparent;
+  border-image:linear-gradient(180deg,rgba(34,211,238,calc(.26 * var(--gp))),rgba(236,72,153,calc(.14 * var(--gp))),rgba(255,255,255,.04)) 1;
+}
+
+/* ÜLKELER & LİSTELER butonları: sol menüyle aynı büyük harf yazı stili */
+.nav{gap:8px;padding:8px 12px}
+.nb{
+  flex:1;justify-content:center;padding:7px 10px;border-radius:999px;
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.08);
+  font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:rgba(255,255,255,.42);
+  transition:all .22s ease;
+}
+.nb.on,.nb:active{
+  background:rgba(var(--rgb),calc(.10 * var(--gp)));
+  border:1px solid rgba(var(--rgb),calc(.65 * var(--gp)));
+  color:#fff;
+  box-shadow:0 0 calc(10px * var(--gp)) rgba(var(--rgb),calc(.35 * var(--gp))),inset 0 0 calc(8px * var(--gp)) rgba(var(--rgb),calc(.12 * var(--gp)));
+  text-shadow:0 0 calc(8px * var(--gp)) rgba(var(--rgb),calc(.6 * var(--gp)));
+}
+
+/* Sağ üst başlık, sayaç rozeti ve dişli ikonlu Ayarlar */
+#ptitle{text-transform:uppercase;font-weight:700;letter-spacing:.04em;color:#fff}
+#pcount{
+  font-size:.72rem;font-weight:600;color:var(--bright);
+  background:rgba(var(--rgb),.12);border:1px solid rgba(var(--rgb),.28);
+  padding:2px 8px;border-radius:999px;line-height:1.3;
+}
+.gear{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.82rem;font-weight:500;color:rgba(255,255,255,.78);
+  padding:4px 6px;border-radius:8px;transition:color .2s,text-shadow .2s;
+}
+.gear svg{width:15px;height:15px;stroke:currentColor;opacity:.85}
+.gear:active{color:var(--bright);text-shadow:0 0 10px rgba(var(--rgb),.6)}
+
+/* Sol tür listesi: büyük harf, arka kart yok */
+.mi{
+  text-transform:uppercase;letter-spacing:.04em;font-size:.86rem;font-weight:500;
+  color:rgba(255,255,255,.46);transition:all .22s ease;
+}
+.mi.on{
+  background:none!important;box-shadow:none!important;border:0!important;
+  color:#fff;font-weight:600;
+}
+
+/* Mod 1: Kenar Şeritli Ortam Işığı (varsayılan) */
+[data-glow="edge"] .mi.on{
+  color:#fff;
+  text-shadow:0 0 calc(10px * var(--gp)) rgba(236,72,153,calc(.55 * var(--gp))),0 0 calc(20px * var(--gp)) rgba(34,211,238,calc(.45 * var(--gp)));
+  background:radial-gradient(ellipse at 18% 50%,rgba(236,72,153,calc(.24 * var(--gp))),rgba(34,211,238,calc(.14 * var(--gp))) 45%,transparent 75%)!important;
+}
+[data-glow="edge"] .mi.on::before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--nc1),var(--nc2));
+  box-shadow:0 0 calc(8px * var(--gp)) var(--nc1),0 0 calc(16px * var(--gp)) var(--nc2);
+}
+
+/* Mod 2: Çift Çizgili Retro Neon */
+[data-glow="retro"] .mi{
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.26);
+  letter-spacing:.06em;font-weight:700;
+}
+[data-glow="retro"] .mi.on{
+  color:rgba(255,255,255,.92);
+  -webkit-text-stroke:1px var(--bright);
+  text-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.9 * var(--gp))),0 0 calc(16px * var(--gp)) rgba(var(--rgb),calc(.7 * var(--gp))),0 0 calc(28px * var(--gp)) rgba(var(--rgb),calc(.45 * var(--gp)));
+}
+[data-glow="retro"] .mi.on::before{content:none}
+
+/* Mod 3: Alt Lazer Çizgisi */
+[data-glow="laser"] .mi.on{
+  color:#fff;
+  text-shadow:0 0 calc(10px * var(--gp)) rgba(var(--rgb),calc(.75 * var(--gp)));
+}
+[data-glow="laser"] .mi.on::before{content:none}
+[data-glow="laser"] .mi.on::after{
+  content:"";position:absolute;left:16px;right:18px;bottom:6px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--nc1),var(--nc2),transparent);
+  box-shadow:0 2px calc(10px * var(--gp)) rgba(var(--rgb),calc(.85 * var(--gp))),0 4px calc(18px * var(--gp)) rgba(236,72,153,calc(.45 * var(--gp)));
+}
+
+/* Mod 4: Nefes Alan / Ritim Işığı */
+@keyframes neonBreath{
+  0%,100%{
+    text-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.45 * var(--gp))),0 0 calc(14px * var(--gp)) rgba(var(--rgb),calc(.25 * var(--gp)));
+    filter:brightness(.92);
+  }
+  50%{
+    text-shadow:0 0 calc(12px * var(--gp)) rgba(var(--rgb),calc(.95 * var(--gp))),0 0 calc(26px * var(--gp)) rgba(var(--rgb),calc(.7 * var(--gp)));
+    filter:brightness(1.15);
+  }
+}
+[data-glow="pulse"] .mi.on{
+  color:var(--bright);
+  animation:neonBreath 2.6s ease-in-out infinite;
+}
+[data-glow="pulse"] .mi.on::before{
+  content:"";position:absolute;left:0;top:12px;bottom:12px;width:2.5px;border-radius:2px;
+  background:var(--bright);
+  box-shadow:0 0 calc(10px * var(--gp)) var(--bright);
+  animation:neonBreath 2.6s ease-in-out infinite;
+}
+[data-glow="pulse"] .card.pl .eq i{
+  box-shadow:0 0 calc(8px * var(--gp)) var(--bright);
+}
+
+/* Sağdaki + / ✓ (favori) ve çalan istasyon vurgusu */
+.fav::after{content:"+";font-size:1.35rem;font-weight:400;color:rgba(255,255,255,.32);transition:all .2s}
+.fav.l::after{content:"✓";font-size:1.05rem;font-weight:700;color:var(--bright);text-shadow:0 0 calc(8px * var(--gp)) rgba(var(--rgb),calc(.85 * var(--gp)))}
+.card.pl .meta{color:rgba(var(--rgb),.85)}
+.card.pl .meta span:last-child{color:var(--bright)}
+.card.pl .eq i{box-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.75 * var(--gp)))}
+
+/* Ayarlar içi Işık Efekti & Şiddeti seçicileri */
+.gmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.gm{
+  padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:var(--tx);font-size:.76rem;font-weight:500;
+  text-align:left;cursor:pointer;transition:all .2s;
+}
+.gm.on{border-color:var(--bright);color:#fff;background:rgba(var(--rgb),.14);box-shadow:0 0 12px rgba(var(--rgb),.28)}
+.gpw{display:flex;gap:6px}
+.gp{
+  padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);color:var(--muted);font-size:.74rem;cursor:pointer;
+}
+.gp.on{border-color:var(--bright);color:var(--bright);background:rgba(var(--rgb),.14)}
+
 </style>
 </head>
 <body>
@@ -313,7 +459,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
       <div class="lscroll" id="left"></div>
     </aside>
     <section class="panel">
-      <div class="strip"><span id="ptitle">Synthwave</span><span id="pcount">Yükleniyor...</span><button class="gear" id="openSet" aria-label="Ayarlar">Ayarlar</button></div>
+      <div class="strip"><span id="ptitle">Synthwave</span><span id="pcount">Yükleniyor...</span><button class="gear" id="openSet" aria-label="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ayarlar</span></button></div>
       <div class="sscroll" id="list"></div>
     </section>
   </main>
@@ -344,6 +490,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   <div class="mh"><h2>Ayarlar</h2><button class="tb" id="setX">Kapat</button></div>
   <div class="mb">
     <div class="grp"><div class="gt">Tema</div><div class="themes" id="themes"></div></div>
+    <div class="grp"><div class="gt">Işık Efekti</div><div class="gmodes" id="glowModes"></div><div class="row"><span>Işık Şiddeti</span><div class="gpw" id="glowPowers"></div></div></div>
     <div class="grp"><div class="gt">Ses ve Temizleyici</div>
       <div class="row"><span>Kalite</span><select id="qual"><option value="high">En Yüksek</option><option value="balanced">Dengeli</option><option value="saver">Veri Dostu (≤128)</option></select></div>
       <div class="row"><span>Bozuk kanalı çıkar</span><label class="sv"><input type="checkbox" id="prune"><span class="sl"></span></label></div>
@@ -392,7 +539,7 @@ const K={S:"rpwa_settings_v1",O:"rpwa_genre_order_v1",D:"rpwa_dead_v1",F:"rpwa_f
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false},J(K.S,{}));
+let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false,glowMode:"edge",glowPower:"mid"},J(K.S,{}));
 if(!localStorage.getItem("rpwa_design3")){settings.theme="ice";localStorage.setItem("rpwa_design3","1")}
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
@@ -707,7 +854,7 @@ function drawLists(){
 $("bC").onclick=()=>{mode=mode==="countries"?"genres":"countries";renderLeft()};
 $("bL").onclick=()=>{if(mode==="lists")home();else{mode="lists";showList("__favs")}};
 $("bBack").onclick=home;
-$("openSet").onclick=()=>{deadN();drawThemes();drawReorder();$("qual").value=settings.quality;$("lim").value=settings.limit;$("broken").checked=settings.showBroken;drawStyles();$("prune").checked=settings.autoPrune;$("https").checked=settings.httpsOnly;$("setM").classList.add("open")};
+$("openSet").onclick=()=>{deadN();drawThemes();drawGlow();drawReorder();$("qual").value=settings.quality;$("lim").value=settings.limit;$("broken").checked=settings.showBroken;drawStyles();$("prune").checked=settings.autoPrune;$("https").checked=settings.httpsOnly;$("setM").classList.add("open")};
 $("setX").onclick=()=>$("setM").classList.remove("open");
 $("qual").onchange=e=>{settings.quality=e.target.value;W(K.S,settings);stations=filterSort(stations);render()};
 $("prune").onchange=e=>{settings.autoPrune=e.target.checked;W(K.S,settings)};
@@ -731,6 +878,26 @@ function drawStyles(){
 const reload=()=>{if(mode!=="lists"&&ctx.params)loadList(ctx.params,$("ptitle").textContent)};
 $("lim").onchange=e=>{settings.limit=+e.target.value;W(K.S,settings);reload()};
 $("broken").onchange=e=>{settings.showBroken=e.target.checked;W(K.S,settings);reload()};
+
+const GLOW_MODES=[["edge","Kenar Şeritli"],["retro","Çift Çizgi Retro"],["laser","Alt Lazer Çizgisi"],["pulse","Nefes Alan Işık"]];
+const GLOW_POWERS=[["low","Kısık"],["mid","Orta"],["high","Canlı"]];
+function applyGlow(){
+  document.documentElement.dataset.glow=settings.glowMode||"edge";
+  document.documentElement.dataset.power=settings.glowPower||"mid";
+}
+function drawGlow(){
+  const gm=$("glowModes"),gp=$("glowPowers");
+  if(gm){gm.innerHTML="";GLOW_MODES.forEach(([id,lbl])=>{
+    const b=document.createElement("button");b.className="gm"+((settings.glowMode||"edge")===id?" on":"");
+    b.textContent=lbl;b.onclick=()=>{settings.glowMode=id;W(K.S,settings);applyGlow();drawGlow()};gm.appendChild(b);
+  })}
+  if(gp){gp.innerHTML="";GLOW_POWERS.forEach(([id,lbl])=>{
+    const b=document.createElement("button");b.className="gp"+((settings.glowPower||"mid")===id?" on":"");
+    b.textContent=lbl;b.onclick=()=>{settings.glowPower=id;W(K.S,settings);applyGlow();drawGlow()};gp.appendChild(b);
+  })}
+}
+applyGlow();
+
 setupPwa();initBars();applyTheme(settings.theme);showGenre(ordered()[0]);
 </script>
 </body>

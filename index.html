@@ -300,15 +300,37 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 .split{box-shadow:inset 0 0 0 1px rgba(var(--rgb),.14)}
 .split::before{padding:1px;background:conic-gradient(from var(--ang),transparent 0deg 200deg,rgba(var(--rgb),.5) 300deg,var(--bright) 352deg,transparent 360deg)}
 
-/* ---------- Neon & Üst Bar Özelleştirmeleri (İnce Ayar) ---------- */
-:root{--gp:.85;--nc1:#22d3ee;--nc2:#ec4899}
+/* ---------- Neon, Üst Bar, Mini Oynatıcı & Çerçeve Işını ---------- */
+:root{--gp:.85;--nc1:#22d3ee;--nc2:#ec4899;--bspeed:7s}
 [data-power="low"]{--gp:.42}
 [data-power="mid"]{--gp:.85}
 [data-power="high"]{--gp:1.3}
+[data-bspeed="slow"]{--bspeed:12s}
+[data-bspeed="mid"]{--bspeed:7s}
+[data-bspeed="fast"]{--bspeed:3s}
 
-/* Dış çerçeveyi yavaşça dolaşan çok ince neon ışın (.split::before korunur) */
+/* Dış çerçeve ışını modları ve hızı */
 .split{box-shadow:inset 0 0 0 1px rgba(var(--rgb),calc(.12 * var(--gp)));border-top:0}
 .side{overflow:hidden}
+[data-bmode="lap"] .split::before{animation:lap var(--bspeed) linear infinite!important}
+[data-bmode="dual"] .split::before{
+  background:conic-gradient(from var(--ang),transparent 0deg 80deg,rgba(34,211,238,.55) 140deg,#22d3ee 172deg,transparent 180deg 260deg,rgba(236,72,153,.55) 320deg,#ec4899 352deg,transparent 360deg)!important;
+  animation:lap var(--bspeed) linear infinite!important;
+}
+@keyframes borderBreath{
+  0%,100%{opacity:.22}
+  50%{opacity:.95}
+}
+[data-bmode="pulse"] .split::before{
+  background:linear-gradient(135deg,var(--nc1),rgba(var(--rgb),.35),var(--nc2))!important;
+  animation:borderBreath var(--bspeed) ease-in-out infinite!important;
+}
+[data-bmode="static"] .split::before{
+  background:linear-gradient(135deg,rgba(34,211,238,.45),rgba(255,255,255,.08) 50%,rgba(236,72,153,.45))!important;
+  animation:none!important;
+}
+[data-bmode="off"] .split{box-shadow:none!important}
+[data-bmode="off"] .split::before{display:none!important}
 
 /* Yatay ve dikey ayırıcı çizgiler: çok hafif neon ışıltı */
 .nav,.strip{
@@ -321,7 +343,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   border-image:linear-gradient(180deg,rgba(34,211,238,calc(.30 * var(--gp))),rgba(236,72,153,calc(.16 * var(--gp))),rgba(255,255,255,.05)) 1;
 }
 
-/* ÜLKELER & LİSTELER butonları: taşma olmadan sol menüyle aynı büyük harf yazı stili */
+/* ÜLKELER & LİSTELER butonları */
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 8px;align-items:center}
 .nb{
   min-width:0;width:100%;height:34px;padding:0 6px;border-radius:10px;
@@ -365,18 +387,14 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 .gear svg{width:15px;height:15px;stroke:currentColor;opacity:.85}
 .gear:active{color:var(--bright);text-shadow:0 0 10px rgba(var(--rgb),.6)}
 
-/* Sol tür listesi: görseldeki yazı stili, boyutu ve yumuşak ortam ışığı */
+/* Sol tür listesi */
 .mi{
   min-height:44px;padding:0 14px;
   text-transform:uppercase;letter-spacing:.04em;font-size:.92rem;font-weight:500;
   color:rgba(255,255,255,.46);transition:all .22s ease;
 }
-.mi.on{
-  background:none!important;box-shadow:none!important;border:0!important;
-  color:#fff;font-weight:600;
-}
+.mi.on{background:none!important;box-shadow:none!important;border:0!important;color:#fff;font-weight:600}
 
-/* Mod 1: Kenar Şeritli Ortam Işığı (varsayılan) */
 [data-glow="edge"] .mi.on{
   color:#fff;
   text-shadow:0 0 calc(10px * var(--gp)) rgba(236,72,153,calc(.55 * var(--gp))),0 0 calc(20px * var(--gp)) rgba(34,211,238,calc(.45 * var(--gp)));
@@ -388,24 +406,14 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   box-shadow:0 0 calc(8px * var(--gp)) var(--nc1),0 0 calc(16px * var(--gp)) var(--nc2);
 }
 
-/* Mod 2: Çift Çizgili Retro Neon */
-[data-glow="retro"] .mi{
-  color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.28);
-  letter-spacing:.05em;font-weight:700;
-}
+[data-glow="retro"] .mi{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.28);letter-spacing:.05em;font-weight:700}
 [data-glow="retro"] .mi.on{
-  color:rgba(255,255,255,.94);
-  -webkit-text-stroke:1px var(--bright);
+  color:rgba(255,255,255,.94);-webkit-text-stroke:1px var(--bright);
   text-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.9 * var(--gp))),0 0 calc(16px * var(--gp)) rgba(var(--rgb),calc(.7 * var(--gp))),0 0 calc(28px * var(--gp)) rgba(var(--rgb),calc(.45 * var(--gp)));
 }
 [data-glow="retro"] .mi.on::before{content:none}
 
-/* Mod 3: Alt Lazer Çizgisi */
-[data-glow="laser"] .mi.on{
-  color:#fff;
-  text-shadow:0 0 calc(10px * var(--gp)) rgba(var(--rgb),calc(.75 * var(--gp)));
-}
+[data-glow="laser"] .mi.on{color:#fff;text-shadow:0 0 calc(10px * var(--gp)) rgba(var(--rgb),calc(.75 * var(--gp)))}
 [data-glow="laser"] .mi.on::before{content:none}
 [data-glow="laser"] .mi.on::after{
   content:"";position:absolute;left:14px;right:16px;bottom:6px;height:2px;border-radius:2px;
@@ -413,30 +421,16 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   box-shadow:0 2px calc(10px * var(--gp)) rgba(var(--rgb),calc(.85 * var(--gp))),0 4px calc(18px * var(--gp)) rgba(236,72,153,calc(.45 * var(--gp)));
 }
 
-/* Mod 4: Nefes Alan / Ritim Işığı */
 @keyframes neonBreath{
-  0%,100%{
-    text-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.45 * var(--gp))),0 0 calc(14px * var(--gp)) rgba(var(--rgb),calc(.25 * var(--gp)));
-    filter:brightness(.92);
-  }
-  50%{
-    text-shadow:0 0 calc(12px * var(--gp)) rgba(var(--rgb),calc(.95 * var(--gp))),0 0 calc(26px * var(--gp)) rgba(var(--rgb),calc(.7 * var(--gp)));
-    filter:brightness(1.15);
-  }
+  0%,100%{text-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.45 * var(--gp))),0 0 calc(14px * var(--gp)) rgba(var(--rgb),calc(.25 * var(--gp)));filter:brightness(.92)}
+  50%{text-shadow:0 0 calc(12px * var(--gp)) rgba(var(--rgb),calc(.95 * var(--gp))),0 0 calc(26px * var(--gp)) rgba(var(--rgb),calc(.7 * var(--gp)));filter:brightness(1.15)}
 }
-[data-glow="pulse"] .mi.on{
-  color:var(--bright);
-  animation:neonBreath 2.6s ease-in-out infinite;
-}
+[data-glow="pulse"] .mi.on{color:var(--bright);animation:neonBreath 2.6s ease-in-out infinite}
 [data-glow="pulse"] .mi.on::before{
   content:"";position:absolute;left:0;top:11px;bottom:11px;width:2.5px;border-radius:2px;
-  background:var(--bright);
-  box-shadow:0 0 calc(10px * var(--gp)) var(--bright);
-  animation:neonBreath 2.6s ease-in-out infinite;
+  background:var(--bright);box-shadow:0 0 calc(10px * var(--gp)) var(--bright);animation:neonBreath 2.6s ease-in-out infinite;
 }
-[data-glow="pulse"] .card.pl .eq i{
-  box-shadow:0 0 calc(8px * var(--gp)) var(--bright);
-}
+[data-glow="pulse"] .card.pl .eq i{box-shadow:0 0 calc(8px * var(--gp)) var(--bright)}
 
 /* Sağdaki + / ✓ (favori) ve çalan istasyon vurgusu */
 .fav::after{content:"+";font-size:1.35rem;font-weight:400;color:rgba(255,255,255,.32);transition:all .2s}
@@ -445,7 +439,82 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 .card.pl .meta span:last-child{color:var(--bright)}
 .card.pl .eq i{box-shadow:0 0 calc(6px * var(--gp)) rgba(var(--rgb),calc(.75 * var(--gp)))}
 
-/* Ayarlar içi Işık Efekti & Şiddeti seçicileri */
+/* Mini Alt Oynatıcı (3 stil + kapalı) */
+.mp{display:none;flex-shrink:0;z-index:10;cursor:pointer;position:relative}
+.mp.show{display:flex;align-items:center}
+.mp-info{flex:1;min-width:0}
+.mp-name{font-size:.86rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-sub{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.mp-acts{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.mp-btn{background:none;border:0;color:rgba(255,255,255,.86);display:flex;align-items:center;justify-content:center;padding:4px;cursor:pointer}
+.mp-btn:active{transform:scale(.9);color:var(--bright)}
+.mp-btn svg{width:19px;height:19px}
+
+/* Mini Stil 1: İnce Neon Çizgili Minimal Bar */
+[data-mp="bar"] .mp{
+  padding:10px 14px max(var(--bot),12px);gap:12px;
+  background:rgba(10,12,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1.5px solid transparent;
+  border-image:linear-gradient(90deg,var(--nc1),var(--nc2),var(--nc1)) 1;
+  box-shadow:0 -4px 18px rgba(34,211,238,.12);
+}
+
+/* Mini Stil 2: Yüzen Cam Hap (Floating Pill) */
+[data-mp="pill"] .mp{
+  margin:4px 14px max(var(--bot),12px);padding:8px 14px;gap:12px;
+  border-radius:999px;
+  background:rgba(16,18,24,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 0 18px rgba(34,211,238,calc(.22 * var(--gp))),0 0 26px rgba(236,72,153,calc(.16 * var(--gp))),inset 0 0 10px rgba(255,255,255,.04);
+}
+[data-mp="pill"] .mp-pp{
+  width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--nc1);background:rgba(34,211,238,.12);
+  box-shadow:0 0 12px rgba(236,72,153,.35);
+}
+[data-mp="pill"] .mp-pulse{
+  height:2px;margin-top:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--nc1),var(--nc2),rgba(255,255,255,.1));
+  box-shadow:0 0 8px rgba(34,211,238,.55);
+}
+
+/* Mini Stil 3: Dalga Formlu Bar (Tema uyumlu spektrum) */
+[data-mp="wave"] .mp{
+  padding:12px 14px max(var(--bot),22px);gap:12px;
+  background:linear-gradient(180deg,rgba(12,15,20,.94),#040507 70%);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid transparent;
+  border-image:linear-gradient(90deg,rgba(var(--rgb),.2),var(--bright) 35%,rgba(var(--rgb),.75) 75%,rgba(var(--rgb),.15)) 1;
+  box-shadow:0 -4px 18px rgba(var(--rgb),.16);
+  overflow:hidden;
+}
+.mp-wave-cv{
+  position:absolute;left:0;right:0;bottom:0;width:100%;height:26px;
+  pointer-events:none;display:block;
+}
+
+/* Mini Stil 4: Sakin Dalga (Tema uyumlu, akıcı dalgalı) */
+[data-mp="slowwave"] .mp{
+  padding:14px 16px max(var(--bot),28px);gap:12px;
+  background:
+    radial-gradient(ellipse 50% 85% at 20% 0%,rgba(var(--rgb),.20),transparent 72%),
+    radial-gradient(ellipse 45% 80% at 78% 0%,rgba(var(--rgb),.12),transparent 70%),
+    linear-gradient(180deg,rgba(14,18,22,.92),#050709 72%);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid transparent;
+  border-image:linear-gradient(90deg,rgba(var(--rgb),.12),var(--bright) 24%,rgba(var(--rgb),.8) 65%,rgba(var(--rgb),.12)) 1;
+  box-shadow:0 -4px 20px rgba(var(--rgb),.16);
+  overflow:hidden;
+}
+[data-mp="slowwave"] .mp-name{
+  font-size:.92rem;font-weight:500;letter-spacing:.01em;color:rgba(255,255,255,.92);
+}
+.mp-slow-cv{
+  position:absolute;left:0;right:0;bottom:0;width:100%;height:32px;
+  pointer-events:none;display:block;
+}
+
+/* Ayarlar içi seçiciler */
 .gmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .gm{
   padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
@@ -453,7 +522,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   text-align:left;cursor:pointer;transition:all .2s;
 }
 .gm.on{border-color:var(--bright);color:#fff;background:rgba(var(--rgb),.14);box-shadow:0 0 12px rgba(var(--rgb),.28)}
-.gpw{display:flex;gap:6px}
+.gpw{display:flex;gap:6px;flex-wrap:wrap}
 .gp{
   padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);
   background:rgba(255,255,255,.04);color:var(--muted);font-size:.74rem;cursor:pointer;
@@ -478,6 +547,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
       <div class="sscroll" id="list"></div>
     </section>
   </main>
+  <div class="mp" id="mp"></div>
 </div>
 
 <div class="fp" id="fp">
@@ -506,6 +576,8 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
   <div class="mb">
     <div class="grp"><div class="gt">Tema</div><div class="themes" id="themes"></div></div>
     <div class="grp"><div class="gt">Işık Efekti</div><div class="gmodes" id="glowModes"></div><div class="row"><span>Işık Şiddeti</span><div class="gpw" id="glowPowers"></div></div></div>
+    <div class="grp"><div class="gt">Alt Oynatıcı</div><div class="gmodes" id="mpModes"></div></div>
+    <div class="grp"><div class="gt">Çerçeve Işını</div><div class="gmodes" id="bModes"></div><div class="row"><span>Işın Hızı</span><div class="gpw" id="bSpeeds"></div></div></div>
     <div class="grp"><div class="gt">Ses ve Temizleyici</div>
       <div class="row"><span>Kalite</span><select id="qual"><option value="high">En Yüksek</option><option value="balanced">Dengeli</option><option value="saver">Veri Dostu (≤128)</option></select></div>
       <div class="row"><span>Bozuk kanalı çıkar</span><label class="sv"><input type="checkbox" id="prune"><span class="sl"></span></label></div>
@@ -554,7 +626,7 @@ const K={S:"rpwa_settings_v1",O:"rpwa_genre_order_v1",D:"rpwa_dead_v1",F:"rpwa_f
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false,glowMode:"edge",glowPower:"mid"},J(K.S,{}));
+let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false,glowMode:"edge",glowPower:"mid",miniPlayer:"bar",borderMode:"lap",borderSpeed:"mid"},J(K.S,{}));
 if(!localStorage.getItem("rpwa_design3")){settings.theme="ice";localStorage.setItem("rpwa_design3","1")}
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
@@ -578,7 +650,7 @@ function applyTheme(id){
   const t=THEMES.find(x=>x.id===id)||THEMES[0]; settings.theme=t.id;
   const s=document.documentElement.style;
   s.setProperty("--accent",t.a);s.setProperty("--bright",t.b);s.setProperty("--rgb",t.rgb);s.setProperty("--bgl",t.l);s.setProperty("--bgr",t.r);
-  W(K.S,settings); drawThemes();
+  W(K.S,settings); drawThemes(); if(cur){if(settings.miniPlayer==="slowwave")drawMpSlowWave();else if(settings.miniPlayer==="wave")drawMpWave();}
 }
 const ordered=()=>{const v=order.map(i=>GENRES.find(g=>g.id===i)).filter(Boolean);GENRES.forEach(g=>{if(!v.includes(g))v.push(g)});return v};
 
@@ -779,7 +851,7 @@ setInterval(()=>{
 },160);
 const openFP=()=>{if(!cur)return;syncFP();$("fp").classList.add("open")};
 const closeFP=()=>$("fp").classList.remove("open");
-function syncFP(){
+function syncFP(){renderMP();
   if(!cur)return;
   $("ft").textContent=cur.name;
   const tag=(cur.tags||cur.countrycode||"Canlı").split(",")[0];
@@ -896,20 +968,138 @@ $("broken").onchange=e=>{settings.showBroken=e.target.checked;W(K.S,settings);re
 
 const GLOW_MODES=[["edge","Kenar Şeritli"],["retro","Çift Çizgi Retro"],["laser","Alt Lazer Çizgisi"],["pulse","Nefes Alan Işık"]];
 const GLOW_POWERS=[["low","Kısık"],["mid","Orta"],["high","Canlı"]];
+const MP_MODES=[["bar","Neon Bar"],["pill","Yüzen Hap"],["wave","Dalga Formu"],["slowwave","Sakin Dalga"],["off","Kapalı"]];
+const B_MODES=[["lap","Tek Işın"],["dual","Çift Işın"],["pulse","Nefes Alan"],["static","Sabit Çizgi"],["off","Kapalı"]];
+const B_SPEEDS=[["slow","Yavaş"],["mid","Normal"],["fast","Hızlı"]];
+
 function applyGlow(){
-  document.documentElement.dataset.glow=settings.glowMode||"edge";
-  document.documentElement.dataset.power=settings.glowPower||"mid";
+  const d=document.documentElement.dataset;
+  d.glow=settings.glowMode||"edge";
+  d.power=settings.glowPower||"mid";
+  d.mp=settings.miniPlayer||"bar";
+  d.bmode=settings.borderMode||"lap";
+  d.bspeed=settings.borderSpeed||"mid";
 }
+function renderMP(){
+  const mp=$("mp");if(!mp)return;
+  const st=settings.miniPlayer||"bar";
+  if(!cur||st==="off"){mp.className="mp";mp.innerHTML="";return}
+  mp.className="mp show"+(playing?"":" paused");
+  const tag=(cur.tags||cur.countrycode||"Canlı").split(",")[0].trim();
+  const kb=cur.bitrate?cur.bitrate+" kbps":(cur.codec||"LIVE");
+  const ppSvg=`<svg viewBox="0 0 24 24" fill="currentColor">${playing?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>':'<polygon points="6 4 20 12 6 20"/>'}</svg>`;
+  const upSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+  const nextSvg='<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20"/><rect x="17" y="5" width="2.5" height="14"/></svg>';
+  const l=isFav(cur.stationuuid);
+  if(st==="pill"){
+    mp.innerHTML=`<button class="mp-btn mp-pp" data-m="pp">${ppSvg}</button><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div><div class="mp-pulse"></div></div><div class="mp-acts"><button class="mp-btn" data-m="fav" style="color:${l?'var(--bright)':'rgba(255,255,255,.55)'}">${l?'✓':'+'}</button><button class="mp-btn" data-m="up">${upSvg}</button></div>`;
+  }else if(st==="wave"){
+    mp.innerHTML=`<canvas class="mp-wave-cv" id="mpWaveCv"></canvas><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="next">${nextSvg}</button></div>`;
+    drawMpWave();
+  }else if(st==="slowwave"){
+    mp.innerHTML=`<canvas class="mp-slow-cv" id="mpSlowCv"></canvas><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="next">${nextSvg}</button></div>`;
+    drawMpSlowWave();
+  }else{
+    mp.innerHTML=`<div class="eq${playing?"":" ps"}"><i></i><i></i><i></i><i></i></div><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div><div class="mp-sub">${esc(tag)} • ${kb}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="up">${upSvg}</button></div>`;
+  }
+}
+$("mp").onclick=e=>{
+  const a=e.target.closest("[data-m]")?.dataset.m;
+  if(a==="pp"){togglePP();return}
+  if(a==="next"){adj(1);return}
+  if(a==="fav"){toggleFav(cur);return}
+  openFP();
+};
 function drawGlow(){
-  const gm=$("glowModes"),gp=$("glowPowers");
-  if(gm){gm.innerHTML="";GLOW_MODES.forEach(([id,lbl])=>{
-    const b=document.createElement("button");b.className="gm"+((settings.glowMode||"edge")===id?" on":"");
-    b.textContent=lbl;b.onclick=()=>{settings.glowMode=id;W(K.S,settings);applyGlow();drawGlow()};gm.appendChild(b);
-  })}
-  if(gp){gp.innerHTML="";GLOW_POWERS.forEach(([id,lbl])=>{
-    const b=document.createElement("button");b.className="gp"+((settings.glowPower||"mid")===id?" on":"");
-    b.textContent=lbl;b.onclick=()=>{settings.glowPower=id;W(K.S,settings);applyGlow();drawGlow()};gp.appendChild(b);
-  })}
+  const mk=(elId,arr,key,cls,cb)=>{
+    const box=$(elId);if(!box)return;box.innerHTML="";
+    arr.forEach(([id,lbl])=>{
+      const b=document.createElement("button");b.className=cls+((settings[key]||arr[0][0])===id?" on":"");
+      b.textContent=lbl;b.onclick=()=>{settings[key]=id;W(K.S,settings);
+
+function curTheme(){return THEMES.find(x=>x.id===settings.theme)||THEMES[0]}
+let mpSlowT=0;
+function drawMpSlowWave(){
+  const cv=$("mpSlowCv");if(!cv)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||32;
+  if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  const c=cv.getContext("2d"),t=curTheme();
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  const g=c.createLinearGradient(0,0,w,0);
+  g.addColorStop(0,`rgba(${t.rgb},0.75)`);
+  g.addColorStop(0.22,t.b);
+  g.addColorStop(0.55,t.a);
+  g.addColorStop(0.82,t.b);
+  g.addColorStop(1,`rgba(${t.rgb},0.65)`);
+  c.fillStyle=g;
+  c.shadowColor=`rgba(${t.rgb},0.8)`;
+  c.shadowBlur=10;
+  const step=2.2,barW=1.1,n=Math.floor(w/step);
+  for(let i=0;i<n;i++){
+    const u=i/n;
+    const p1=Math.exp(-Math.pow((u-0.16+0.035*Math.sin(mpSlowT*0.9))/0.055,2))*(0.62+0.22*Math.sin(mpSlowT*1.3));
+    const p2=Math.exp(-Math.pow((u-0.37+0.04*Math.cos(mpSlowT*0.75))/0.08,2))*(0.26+0.12*Math.cos(mpSlowT*1.1));
+    const p3=Math.exp(-Math.pow((u-0.64+0.045*Math.sin(mpSlowT*0.85+1.2))/0.075,2))*(0.32+0.16*Math.sin(mpSlowT*1.4+0.8));
+    const p4=Math.exp(-Math.pow((u-0.86+0.03*Math.cos(mpSlowT*0.7))/0.08,2))*(0.26+0.12*Math.cos(mpSlowT*1.2));
+    const ripple=0.07*(Math.sin(u*18+mpSlowT*1.5)*0.5+0.5)+0.05*(Math.sin(u*31-mpSlowT*1.1)*0.5+0.5);
+    const val=playing?(0.12+p1+p2+p3+p4+ripple):0.09;
+    const bh=Math.max(2,Math.min(h-3,val*(h-3)));
+    c.globalAlpha=playing?0.88:0.32;
+    c.fillRect(i*step,h-bh,barW,bh);
+  }
+}
+setInterval(()=>{
+  if(cur&&settings.miniPlayer==="slowwave"&&$("mpSlowCv")){
+    if(playing)mpSlowT+=0.044;
+    drawMpSlowWave();
+  }
+},50);
+
+let mpWaveT=0;
+function drawMpWave(){
+  const cv=$("mpWaveCv");if(!cv)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||26;
+  if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  const ctx2=cv.getContext("2d");
+  ctx2.setTransform(dpr,0,0,dpr,0,0);
+  ctx2.clearRect(0,0,w,h);
+  const t=curTheme(),g=ctx2.createLinearGradient(0,0,w,0);
+  g.addColorStop(0,t.b);
+  g.addColorStop(0.45,t.a);
+  g.addColorStop(0.8,t.b);
+  g.addColorStop(1,`rgba(${t.rgb},0.7)`);
+  ctx2.fillStyle=g;
+  ctx2.shadowColor=`rgba(${t.rgb},0.75)`;
+  ctx2.shadowBlur=6;
+  const step=3,barW=1.5,n=Math.floor(w/step);
+  for(let i=0;i<n;i++){
+    const u=i/n;
+    const base=playing
+      ?(0.22+0.42*Math.pow(Math.sin(u*11+mpWaveT*1.7)*0.5+0.5,2)+0.28*Math.pow(Math.sin(u*23-mpWaveT*2.3)*0.5+0.5,2)+0.18*Math.sin(u*41+mpWaveT*3.1)*0.5)
+      :0.10;
+    const bh=Math.max(2,Math.min(h-3,base*(h-4)));
+    ctx2.globalAlpha=playing?0.88:0.35;
+    ctx2.fillRect(i*step,h-bh,barW,bh);
+  }
+}
+setInterval(()=>{
+  if(cur&&settings.miniPlayer==="wave"&&$("mpWaveCv")){
+    if(playing)mpWaveT+=0.07;
+    drawMpWave();
+  }
+},55);
+
+applyGlow();drawGlow();if(cb)cb()};box.appendChild(b);
+    });
+  };
+  mk("glowModes",GLOW_MODES,"glowMode","gm");
+  mk("glowPowers",GLOW_POWERS,"glowPower","gp");
+  mk("mpModes",MP_MODES,"miniPlayer","gm",renderMP);
+  mk("bModes",B_MODES,"borderMode","gm");
+  mk("bSpeeds",B_SPEEDS,"borderSpeed","gp");
 }
 applyGlow();
 

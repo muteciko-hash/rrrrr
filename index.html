@@ -1021,7 +1021,7 @@ $("scan").onclick=scan;
 $("resetDead").onclick=()=>{localStorage.removeItem(K.D);deadN()};
 $("resetOrder").onclick=()=>{order=GENRES.map(g=>g.id);W(K.O,order);drawReorder();if(mode==="genres")renderLeft()};
 $("fpClose").onclick=closeFP;$("fpPP").onclick=togglePP;
-$("fpPrev").onclick=()=>adj(-1);$("fpNext").onclick=()=>adj(1);
+
 $("fpAdd").onclick=()=>openLists(cur);
 $("lmX").onclick=()=>$("listM").classList.remove("open");
 $("mk").onclick=()=>{const i=$("newName"),n=i.value.trim();if(!n)return;if(!custom[n])custom[n]=[];W(K.L,custom);i.value="";drawLists();if(mode==="lists")renderLeft()};

@@ -247,7 +247,7 @@ select,input.ci{background:none;border:0;border-bottom:1px solid rgba(var(--rgb)
 .app{background:radial-gradient(ellipse at 85% 12%,rgba(var(--rgb),.12),transparent 50%),radial-gradient(ellipse at 10% 95%,rgba(var(--rgb),.10),transparent 50%),#000}
 .split{margin:8px 10px max(var(--bot),12px);border:0;border-radius:26px;overflow:hidden;position:relative;
 background:radial-gradient(circle at 100% 0%,rgba(var(--rgb),.10),transparent 45%),radial-gradient(circle at 0% 100%,rgba(var(--rgb),.08),transparent 45%),linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.02) 45%,rgba(255,255,255,.035));
--webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+
 box-shadow:0 0 22px rgba(var(--rgb),.28),0 0 60px rgba(var(--rgb),.10),inset 0 0 26px rgba(var(--rgb),.05);
 outline:1px solid rgba(var(--rgb),.16);outline-offset:-1px}
 @supports ((-webkit-mask-composite:xor) or (mask-composite:exclude)){
@@ -449,7 +449,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 
 [data-mp="bar"] .mp{
   padding:10px 14px max(var(--bot),12px);gap:12px;
-  background:rgba(10,12,16,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:rgba(10,12,16,.92);
   border-top:1px solid rgba(34,211,238,.55);
   box-shadow:0 -4px 18px rgba(34,211,238,.12);
 }
@@ -457,7 +457,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 [data-mp="pill"] .mp{
   margin:4px 14px max(var(--bot),12px);padding:8px 14px;gap:12px;
   border-radius:999px;
-  background:rgba(16,18,24,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  background:rgba(16,18,24,.88);
   border:1px solid rgba(255,255,255,.16);
   box-shadow:0 0 var(--gpx2) rgba(34,211,238,.22),0 0 26px rgba(236,72,153,.16),inset 0 0 10px rgba(255,255,255,.04);
 }
@@ -475,7 +475,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 [data-mp="wave"] .mp{
   padding:12px 14px max(var(--bot),24px);gap:12px;
   background:linear-gradient(180deg,rgba(12,15,20,.94),#040507 70%);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  
   border-top:1px solid rgba(var(--rgb),.55);
   box-shadow:0 -4px 18px rgba(var(--rgb),.16);
   overflow:hidden;
@@ -488,7 +488,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
     radial-gradient(ellipse 50% 85% at 20% 0%,rgba(var(--rgb),.20),transparent 72%),
     radial-gradient(ellipse 45% 80% at 78% 0%,rgba(var(--rgb),.12),transparent 70%),
     linear-gradient(180deg,rgba(14,18,22,.92),#050709 72%);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  
   border-top:1px solid rgba(var(--rgb),.6);
   box-shadow:0 -4px 20px rgba(var(--rgb),.16);
   overflow:hidden;
@@ -638,7 +638,7 @@ function applyTheme(id){
   const t=THEMES.find(x=>x.id===id)||THEMES[0]; settings.theme=t.id;
   const s=document.documentElement.style;
   s.setProperty("--accent",t.a);s.setProperty("--bright",t.b);s.setProperty("--rgb",t.rgb);s.setProperty("--bgl",t.l);s.setProperty("--bgr",t.r);
-  W(K.S,settings); drawThemes(); if(cur){if(settings.miniPlayer==="slowwave")drawMpSlowWave();else if(settings.miniPlayer==="wave")drawMpWave();}
+  W(K.S,settings); drawThemes(); if(cur){if(settings.miniPlayer==="slowwave")ensureMpWave();else if(settings.miniPlayer==="wave")ensureMpWave();}
 }
 const ordered=()=>{const v=order.map(i=>GENRES.find(g=>g.id===i)).filter(Boolean);GENRES.forEach(g=>{if(!v.includes(g))v.push(g)});return v};
 
@@ -975,7 +975,7 @@ function renderMP(){
   mp.className="mp show"+(playing?"":" paused");
   const l=isFav(cur.stationuuid);
   const sig=[cur.stationuuid,st,playing?1:0,l?1:0].join("|");
-  if(mp.dataset.sig===sig)return;
+  if(mp.dataset.sig===sig){ensureMpWave();return;}
   mp.dataset.sig=sig;
   const tag=(cur.tags||cur.countrycode||"Canlı").split(",")[0].trim();
   const kb=cur.bitrate?cur.bitrate+" kbps":(cur.codec||"LIVE");
@@ -986,10 +986,10 @@ function renderMP(){
     mp.innerHTML=`<button class="mp-btn mp-pp" data-m="pp">${ppSvg}</button><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div><div class="mp-pulse"></div></div><div class="mp-acts"><button class="mp-btn" data-m="fav" style="color:${l?'var(--bright)':'rgba(255,255,255,.55)'}">${l?'✓':'+'}</button><button class="mp-btn" data-m="up">${upSvg}</button></div>`;
   }else if(st==="wave"){
     mp.innerHTML=`<canvas class="mp-wave-cv" id="mpWaveCv"></canvas><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="next">${nextSvg}</button></div>`;
-    drawMpWave();
+    ensureMpWave();
   }else if(st==="slowwave"){
     mp.innerHTML=`<canvas class="mp-slow-cv" id="mpSlowCv"></canvas><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="next">${nextSvg}</button></div>`;
-    drawMpSlowWave();
+    ensureMpWave();
   }else{
     mp.innerHTML=`<div class="eq${playing?"":" ps"}"><i></i><i></i><i></i><i></i></div><div class="mp-info"><div class="mp-name">${esc(cur.name)}</div><div class="mp-sub">${esc(tag)} • ${kb}</div></div><div class="mp-acts"><button class="mp-btn" data-m="pp">${ppSvg}</button><button class="mp-btn" data-m="up">${upSvg}</button></div>`;
   }
@@ -1006,10 +1006,17 @@ function drawGlow(){
     const box=$(elId);if(!box)return;box.innerHTML="";
     arr.forEach(([id,lbl])=>{
       const b=document.createElement("button");b.className=cls+((settings[key]||arr[0][0])===id?" on":"");
-      b.textContent=lbl;b.onclick=()=>{settings[key]=id;W(K.S,settings);
-
+      b.textContent=lbl;b.onclick=()=>{settings[key]=id;W(K.S,settings);applyGlow();drawGlow();if(cb)cb()};box.appendChild(b);
+    });
+  };
+  mk("glowModes",GLOW_MODES,"glowMode","gm");
+  mk("glowPowers",GLOW_POWERS,"glowPower","gp");
+  mk("mpModes",MP_MODES,"miniPlayer","gm",renderMP);
+  mk("bModes",B_MODES,"borderMode","gm");
+  mk("bSpeeds",B_SPEEDS,"borderSpeed","gp");
+}
 function curTheme(){return THEMES.find(x=>x.id===settings.theme)||THEMES[0]}
-let mpSlowT=0;
+let mpWaveT=0,mpRaf=0,mpLast=0;
 function drawMpSlowWave(){
   const cv=$("mpSlowCv");if(!cv)return;
   const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -1025,72 +1032,65 @@ function drawMpSlowWave(){
   g.addColorStop(0.82,t.b);
   g.addColorStop(1,`rgba(${t.rgb},0.65)`);
   c.fillStyle=g;
-  c.shadowColor=`rgba(${t.rgb},0.8)`;
-  c.shadowBlur=10;
-  const step=2.2,barW=1.1,n=Math.floor(w/step);
+  const step=2.8,barW=1.3,n=Math.floor(w/step);
+  c.beginPath();
   for(let i=0;i<n;i++){
     const u=i/n;
-    const p1=Math.exp(-Math.pow((u-0.16+0.035*Math.sin(mpSlowT*0.9))/0.055,2))*(0.62+0.22*Math.sin(mpSlowT*1.3));
-    const p2=Math.exp(-Math.pow((u-0.37+0.04*Math.cos(mpSlowT*0.75))/0.08,2))*(0.26+0.12*Math.cos(mpSlowT*1.1));
-    const p3=Math.exp(-Math.pow((u-0.64+0.045*Math.sin(mpSlowT*0.85+1.2))/0.075,2))*(0.32+0.16*Math.sin(mpSlowT*1.4+0.8));
-    const p4=Math.exp(-Math.pow((u-0.86+0.03*Math.cos(mpSlowT*0.7))/0.08,2))*(0.26+0.12*Math.cos(mpSlowT*1.2));
-    const ripple=0.07*(Math.sin(u*18+mpSlowT*1.5)*0.5+0.5)+0.05*(Math.sin(u*31-mpSlowT*1.1)*0.5+0.5);
+    const p1=Math.exp(-Math.pow((u-0.16+0.035*Math.sin(mpWaveT*0.9))/0.055,2))*(0.62+0.22*Math.sin(mpWaveT*1.3));
+    const p2=Math.exp(-Math.pow((u-0.37+0.04*Math.cos(mpWaveT*0.75))/0.08,2))*(0.26+0.12*Math.cos(mpWaveT*1.1));
+    const p3=Math.exp(-Math.pow((u-0.64+0.045*Math.sin(mpWaveT*0.85+1.2))/0.075,2))*(0.32+0.16*Math.sin(mpWaveT*1.4+0.8));
+    const p4=Math.exp(-Math.pow((u-0.86+0.03*Math.cos(mpWaveT*0.7))/0.08,2))*(0.26+0.12*Math.cos(mpWaveT*1.2));
+    const ripple=0.07*(Math.sin(u*18+mpWaveT*1.5)*0.5+0.5)+0.05*(Math.sin(u*31-mpWaveT*1.1)*0.5+0.5);
     const val=playing?(0.12+p1+p2+p3+p4+ripple):0.09;
     const bh=Math.max(2,Math.min(h-3,val*(h-3)));
-    c.globalAlpha=playing?0.88:0.32;
-    c.fillRect(i*step,h-bh,barW,bh);
+    c.rect(i*step,h-bh,barW,bh);
   }
+  c.globalAlpha=playing?0.90:0.32;
+  c.fill();
 }
-setInterval(()=>{
-  if(cur&&settings.miniPlayer==="slowwave"&&$("mpSlowCv")){
-    if(playing)mpSlowT+=0.044;
-    drawMpSlowWave();
-  }
-},50);
-
-let mpWaveT=0;
 function drawMpWave(){
   const cv=$("mpWaveCv");if(!cv)return;
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||26;
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
-  const ctx2=cv.getContext("2d");
-  ctx2.setTransform(dpr,0,0,dpr,0,0);
-  ctx2.clearRect(0,0,w,h);
-  const t=curTheme(),g=ctx2.createLinearGradient(0,0,w,0);
+  const c=cv.getContext("2d"),t=curTheme();
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  const g=c.createLinearGradient(0,0,w,0);
   g.addColorStop(0,t.b);
   g.addColorStop(0.45,t.a);
   g.addColorStop(0.8,t.b);
   g.addColorStop(1,`rgba(${t.rgb},0.7)`);
-  ctx2.fillStyle=g;
-  ctx2.shadowColor=`rgba(${t.rgb},0.75)`;
-  ctx2.shadowBlur=6;
-  const step=3,barW=1.5,n=Math.floor(w/step);
+  c.fillStyle=g;
+  const step=3.2,barW=1.5,n=Math.floor(w/step);
+  c.beginPath();
   for(let i=0;i<n;i++){
     const u=i/n;
     const base=playing
       ?(0.22+0.42*Math.pow(Math.sin(u*11+mpWaveT*1.7)*0.5+0.5,2)+0.28*Math.pow(Math.sin(u*23-mpWaveT*2.3)*0.5+0.5,2)+0.18*Math.sin(u*41+mpWaveT*3.1)*0.5)
       :0.10;
     const bh=Math.max(2,Math.min(h-3,base*(h-4)));
-    ctx2.globalAlpha=playing?0.88:0.35;
-    ctx2.fillRect(i*step,h-bh,barW,bh);
+    c.rect(i*step,h-bh,barW,bh);
   }
+  c.globalAlpha=playing?0.88:0.35;
+  c.fill();
 }
-setInterval(()=>{
-  if(cur&&settings.miniPlayer==="wave"&&$("mpWaveCv")){
-    if(playing)mpWaveT+=0.07;
-    drawMpWave();
+function tickMpWave(ts){
+  if(!cur||!playing||(settings.miniPlayer!=="wave"&&settings.miniPlayer!=="slowwave")){mpRaf=0;return}
+  if(!document.hidden&&ts-mpLast>=45){
+    mpLast=ts;
+    mpWaveT+=(settings.miniPlayer==="slowwave"?0.044:0.07);
+    if(settings.miniPlayer==="slowwave")drawMpSlowWave();
+    else drawMpWave();
   }
-},55);
-
-applyGlow();drawGlow();if(cb)cb()};box.appendChild(b);
-    });
-  };
-  mk("glowModes",GLOW_MODES,"glowMode","gm");
-  mk("glowPowers",GLOW_POWERS,"glowPower","gp");
-  mk("mpModes",MP_MODES,"miniPlayer","gm",renderMP);
-  mk("bModes",B_MODES,"borderMode","gm");
-  mk("bSpeeds",B_SPEEDS,"borderSpeed","gp");
+  mpRaf=requestAnimationFrame(tickMpWave);
+}
+function ensureMpWave(){
+  if(settings.miniPlayer==="slowwave")drawMpSlowWave();
+  else if(settings.miniPlayer==="wave")drawMpWave();
+  if(cur&&playing&&(settings.miniPlayer==="wave"||settings.miniPlayer==="slowwave")&&!mpRaf){
+    mpRaf=requestAnimationFrame(tickMpWave);
+  }
 }
 applyGlow();
 

@@ -517,6 +517,96 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 }
 .gp.on{border-color:var(--bright);color:var(--bright);background:rgba(var(--rgb),.14)}
 
+
+/* ---------- Tam Ekran Oynatıcı (5 Seçilebilir Mod, Yazısız Sade Tasarım) ---------- */
+.fp{
+  background:radial-gradient(ellipse 80% 45% at 50% 44%,rgba(var(--rgb),.14),#000 68%)!important;
+  justify-content:space-between;
+  padding:calc(max(var(--top),20px) + 10px) 24px max(var(--bot),36px);
+}
+.fp-grab{display:flex;justify-content:center;padding:4px 0 8px;cursor:pointer}
+.fp-grab i{display:block;width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.18)}
+.fp .viz{position:relative;flex:1;width:100%;max-width:340px;height:auto;min-height:200px;display:flex;align-items:center;justify-content:center}
+.fp .bars{position:relative;z-index:2;width:100%;height:110px;gap:5px;align-items:center;justify-content:center}
+.fp .bar{
+  width:4px;border-radius:4px;
+  background:linear-gradient(180deg,var(--bright),var(--accent));
+  box-shadow:0 0 12px rgba(var(--rgb),.65);
+}
+.fp-ring,.fp-pulse-line{display:none;position:absolute;pointer-events:none}
+.fp .info{margin-bottom:24px}
+.fp .ft{font-size:1.36rem;font-weight:700;line-height:1.3;color:#fff;margin-bottom:6px;padding:0 8px}
+.fp .fs{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.38);margin:0}
+.fp .ctr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:320px;margin:0 auto}
+.fp-sp{display:block}
+.fp .cm{
+  width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--bright);filter:drop-shadow(0 0 14px rgba(var(--rgb),.75));
+}
+.fp .cm svg{width:34px;height:34px}
+.fp .cs#fpAdd{
+  justify-self:end;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.85rem;font-weight:300;line-height:1;color:var(--bright);text-shadow:0 0 12px rgba(var(--rgb),.6);
+}
+
+/* Mod 1 (2. Tasarım): Sade Spektrum — varsayılan */
+[data-fp="spectrum"] .fp .bars{width:100%}
+
+/* Mod 2 (1. Tasarım): Dairesel Halka */
+[data-fp="ring"] .fp .fp-ring.r-a{
+  display:block;width:236px;height:236px;border-radius:50%;
+  border:2px solid var(--bright);
+  box-shadow:0 0 22px rgba(var(--rgb),.65),inset 0 0 22px rgba(var(--rgb),.25);
+}
+[data-fp="ring"] .fp .bars{width:190px;height:96px;gap:4px}
+[data-fp="ring"] .fp .bar{width:3px}
+[data-fp="ring"] .fp .cm{
+  border:2px solid var(--bright);background:rgba(var(--rgb),.08);
+  box-shadow:0 0 20px rgba(var(--rgb),.45);filter:none;
+}
+
+/* Mod 3 (4. Tasarım): Çift Halka & Nabız */
+[data-fp="orbit"] .fp .fp-ring.r-a{
+  display:block;width:244px;height:244px;border-radius:50%;
+  border:1.5px solid var(--bright);box-shadow:0 0 20px rgba(var(--rgb),.6);
+}
+[data-fp="orbit"] .fp .fp-ring.r-b{
+  display:block;width:214px;height:214px;border-radius:50%;
+  border:1.5px solid rgba(var(--rgb),.65);box-shadow:inset 0 0 18px rgba(var(--rgb),.3);
+}
+[data-fp="orbit"] .fp .fp-pulse-line{
+  display:block;left:-10px;right:-10px;height:1.5px;z-index:1;
+  background:linear-gradient(90deg,transparent,var(--bright) 20%,var(--accent) 80%,transparent);
+  box-shadow:0 0 12px rgba(var(--rgb),.7);
+}
+[data-fp="orbit"] .fp .bars{width:176px;height:84px;gap:4px}
+[data-fp="orbit"] .fp .bar{width:3px}
+[data-fp="orbit"] .fp .cm{border:1.5px solid var(--bright);box-shadow:0 0 18px rgba(var(--rgb),.5);filter:none}
+
+/* Mod 4 (Yeni Tasarım A): Yansımalı & Cam Kapsül */
+[data-fp="mirror"] .fp .bars{
+  -webkit-box-reflect:below 8px linear-gradient(transparent 35%,rgba(0,0,0,.35));
+}
+[data-fp="mirror"] .fp .ctr{
+  display:flex;justify-content:center;gap:26px;width:auto;padding:8px 24px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(var(--rgb),.38);
+  box-shadow:0 0 22px rgba(var(--rgb),.22),inset 0 0 10px rgba(255,255,255,.03);
+}
+[data-fp="mirror"] .fp .fp-sp{display:none}
+[data-fp="mirror"] .fp .cm{width:46px;height:46px;background:rgba(var(--rgb),.14);border:1px solid rgba(var(--rgb),.45)}
+[data-fp="mirror"] .fp .cm svg{width:24px;height:24px}
+
+/* Mod 5 (Yeni Tasarım B): Kutup Sütunları (Aurora) */
+[data-fp="aurora"] .fp{
+  background:radial-gradient(ellipse 90% 55% at 50% 65%,rgba(var(--rgb),.20),#000 70%)!important;
+}
+[data-fp="aurora"] .fp .bars{height:150px;gap:6px;align-items:flex-end}
+[data-fp="aurora"] .fp .bar{
+  width:5px;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,#fff,var(--bright) 35%,rgba(var(--rgb),.25));
+  box-shadow:0 0 16px rgba(var(--rgb),.7);
+}
+
 </style>
 </head>
 <body>
@@ -539,23 +629,21 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
 </div>
 
 <div class="fp" id="fp">
-  <div class="fpt">
-    <button class="ib" id="fpClose">Kapat</button>
-    <span class="fpl">CANLI YAYIN</span>
-    <button class="ib" id="fpAdd">Listeye ekle</button>
+  <div class="fp-grab" id="fpClose" aria-label="Kapat"><i></i></div>
+  <div class="viz" id="viz">
+    <div class="fp-ring r-a"></div>
+    <div class="fp-ring r-b"></div>
+    <div class="fp-pulse-line"></div>
+    <div class="bars" id="bars"></div>
   </div>
-  <div class="viz" id="viz"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="bars" id="bars"></div></div>
   <div class="info">
     <div class="ft" id="ft">Kanal Seçilmedi</div>
-    <div class="fs" id="fs">HAZIR</div>
-    <div class="hint">← Kanal değiştirmek için kaydır →</div>
-    <div class="line"><span id="el">00:00</span><div class="trk"><i></i></div><span id="cod">LIVE</span></div>
-    <div class="ctr">
-      <button class="cs" id="fpPrev">Önceki</button>
-      <button class="cm" id="fpPP">Oynat</button>
-      <button class="cs" id="fpNext">Sonraki</button>
-      <button class="cs" id="fpFav">+</button>
-    </div>
+    <div class="fs" id="fs"></div>
+  </div>
+  <div class="ctr" id="fpCtr">
+    <span class="fp-sp"></span>
+    <button class="cm" id="fpPP" aria-label="Oynat / Duraklat"></button>
+    <button class="cs" id="fpAdd" aria-label="Listeye ekle">+</button>
   </div>
 </div>
 
@@ -565,6 +653,7 @@ background:linear-gradient(45deg,var(--bright) 0%,rgba(var(--rgb),.10) 34%,rgba(
     <div class="grp"><div class="gt">Tema</div><div class="themes" id="themes"></div></div>
     <div class="grp"><div class="gt">Işık Efekti</div><div class="gmodes" id="glowModes"></div><div class="row"><span>Işık Şiddeti</span><div class="gpw" id="glowPowers"></div></div></div>
     <div class="grp"><div class="gt">Alt Oynatıcı</div><div class="gmodes" id="mpModes"></div></div>
+    <div class="grp"><div class="gt">Tam Ekran Oynatıcı</div><div class="gmodes" id="fpModes"></div></div>
     <div class="grp"><div class="gt">Çerçeve Işını</div><div class="gmodes" id="bModes"></div><div class="row"><span>Işın Hızı</span><div class="gpw" id="bSpeeds"></div></div></div>
     <div class="grp"><div class="gt">Ses ve Temizleyici</div>
       <div class="row"><span>Kalite</span><select id="qual"><option value="high">En Yüksek</option><option value="balanced">Dengeli</option><option value="saver">Veri Dostu (≤128)</option></select></div>
@@ -614,7 +703,7 @@ const K={S:"rpwa_settings_v1",O:"rpwa_genre_order_v1",D:"rpwa_dead_v1",F:"rpwa_f
 const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false,glowMode:"edge",glowPower:"mid",miniPlayer:"bar",borderMode:"lap",borderSpeed:"mid"},J(K.S,{}));
+let settings=Object.assign({theme:"emerald",quality:"high",autoPrune:true,httpsOnly:true,cardStyle:"glass",limit:300,showBroken:false,glowMode:"edge",glowPower:"mid",miniPlayer:"bar",borderMode:"lap",borderSpeed:"mid",fpStyle:"spectrum"},J(K.S,{}));
 if(!localStorage.getItem("rpwa_design3")){settings.theme="ice";localStorage.setItem("rpwa_design3","1")}
 let order=J(K.O,null)||GENRES.map(g=>g.id);
 let favs=J(K.F,[]), recent=J(K.R,[]), custom=J(K.L,{"Gece Sürüşü":[]});
@@ -824,10 +913,7 @@ function mediaSession(st){
 
 /* ---------- tam ekran ---------- */
 function initBars(){const b=$("bars");b.innerHTML="";for(let i=0;i<34;i++){const d=document.createElement("div");d.className="bar";b.appendChild(d)}}
-setInterval(()=>{
-  if(!$("fp").classList.contains("open"))return;
-  if(playing){secs++;$("el").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")}
-},1000);
+
 setInterval(()=>{
   if(!$("fp").classList.contains("open"))return;
   const bars=$("bars").children,n=bars.length;
@@ -844,10 +930,7 @@ function syncFP(){renderMP();
   $("ft").textContent=cur.name;
   const tag=(cur.tags||cur.countrycode||"Canlı").split(",")[0];
   $("fs").textContent=loading?"Bağlanıyor...":`${tag} • ${cur.bitrate?cur.bitrate+" KBPS":"LIVE"}`;
-  $("cod").textContent=(cur.codec||"STREAM").toUpperCase();
-  $("fpPP").textContent=playing||loading?"Duraklat":"Oynat";
-  const l=isFav(cur.stationuuid);
-  $("fpFav").classList.toggle("l",l);$("fpFav").textContent=l?"\u2212":"+";
+  $("fpPP").innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor">${playing||loading?'<rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/>':'<polygon points="7 4 20 12 7 20"/>'}</svg>`;
 }
 (function(){
   const fp=$("fp"),viz=$("viz");let sx=0,sy=0,dx=0,dy=0;
@@ -856,7 +939,7 @@ function syncFP(){renderMP();
   fp.addEventListener("touchend",()=>{
     viz.style.transform="";
     if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))adj(dx<0?1:-1);
-    else if(dy>85&&Math.abs(dy)>Math.abs(dx))closeFP();
+    else if(dy>65&&Math.abs(dy)>Math.abs(dx))closeFP();
     sx=0;
   });
 })();
@@ -939,7 +1022,7 @@ $("resetDead").onclick=()=>{localStorage.removeItem(K.D);deadN()};
 $("resetOrder").onclick=()=>{order=GENRES.map(g=>g.id);W(K.O,order);drawReorder();if(mode==="genres")renderLeft()};
 $("fpClose").onclick=closeFP;$("fpPP").onclick=togglePP;
 $("fpPrev").onclick=()=>adj(-1);$("fpNext").onclick=()=>adj(1);
-$("fpFav").onclick=()=>toggleFav(cur);$("fpAdd").onclick=()=>openLists(cur);
+$("fpAdd").onclick=()=>openLists(cur);
 $("lmX").onclick=()=>$("listM").classList.remove("open");
 $("mk").onclick=()=>{const i=$("newName"),n=i.value.trim();if(!n)return;if(!custom[n])custom[n]=[];W(K.L,custom);i.value="";drawLists();if(mode==="lists")renderLeft()};
 
@@ -957,6 +1040,7 @@ $("broken").onchange=e=>{settings.showBroken=e.target.checked;W(K.S,settings);re
 const GLOW_MODES=[["edge","Kenar Şeritli"],["retro","Çift Çizgi Retro"],["laser","Alt Lazer Çizgisi"],["pulse","Nefes Alan Işık"]];
 const GLOW_POWERS=[["low","Kısık"],["mid","Orta"],["high","Canlı"]];
 const MP_MODES=[["bar","Neon Bar"],["pill","Yüzen Hap"],["wave","Dalga Formu"],["slowwave","Sakin Dalga"],["off","Kapalı"]];
+const FP_MODES=[["spectrum","Sade Spektrum"],["ring","Dairesel Halka"],["orbit","Çift Halka Nabız"],["mirror","Yansımalı Kapsül"],["aurora","Kutup Sütunları"]];
 const B_MODES=[["lap","Tek Işın"],["dual","Çift Işın"],["pulse","Nefes Alan"],["static","Sabit Çizgi"],["off","Kapalı"]];
 const B_SPEEDS=[["slow","Yavaş"],["mid","Normal"],["fast","Hızlı"]];
 
@@ -967,6 +1051,7 @@ function applyGlow(){
   d.mp=settings.miniPlayer||"bar";
   d.bmode=settings.borderMode||"lap";
   d.bspeed=settings.borderSpeed||"mid";
+  d.fp=settings.fpStyle||"spectrum";
 }
 function renderMP(){
   const mp=$("mp");if(!mp)return;
@@ -1014,6 +1099,7 @@ function drawGlow(){
   mk("mpModes",MP_MODES,"miniPlayer","gm",renderMP);
   mk("bModes",B_MODES,"borderMode","gm");
   mk("bSpeeds",B_SPEEDS,"borderSpeed","gp");
+  mk("fpModes",FP_MODES,"fpStyle","gm");
 }
 function curTheme(){return THEMES.find(x=>x.id===settings.theme)||THEMES[0]}
 let mpWaveT=0,mpRaf=0,mpLast=0;
